@@ -302,6 +302,80 @@
       "saved": true
     },
     {
+      "id": "ai-1796679493512-0",
+      "title": "OmniAlert Hub",
+      "category": "Developer Tools / Notification Infrastructure",
+      "score": 94,
+      "status": "ready_for_review",
+      "approvedAt": null,
+      "provenBenchmark": "Pushover ($45K MRR bootstrapped) et Cronitor ($85K MRR)",
+      "mrrPotential": "4 500 € - 12 000 € / mois",
+      "priceEur": 29,
+      "pricing": "29 € / mois pour 50 000 notifications multi-canaux et 10 webhooks entrants",
+      "problem": "Les développeurs SaaS et créateurs no-code perdent des heures à coder et maintenir séparément les API de Telegram, Discord, Slack, Pushover, SMS et Email pour leurs alertes de production et notifications de vente.",
+      "solution": "Une API passerelle clé en main basée sur le moteur open-source Apprise : un endpoint unique reçoit vos événements JSON et les route instantanément vers plus de 80 canaux avec gestion automatique des retries, fallback et templates adaptatifs.",
+      "whyItWorks": "Offre un gain de temps immédiat d au moins 15 heures d intégration SDK et résout la fragilité des micro-scripts d alerte. Les fondateurs solo paient volontiers pour une infrastructure de monitoring centralisée qui ne casse jamais.",
+      "tiktokScripts": [
+        {
+          "angle": "Format TikTok #1",
+          "script": "Arrête de recoder un bot Telegram et un webhook Discord à chaque fois que tu lances un projet SaaS !"
+        },
+        {
+          "angle": "Format TikTok #2",
+          "script": "Comment j ai branché mes alertes Stripe sur 5 messageries en 90 secondes sans écrire une ligne de code API."
+        }
+      ],
+      "sprintTasks": [
+        {
+          "id": "d1-1",
+          "day": 1,
+          "title": "Architecture, Schéma de données & Auth rapide",
+          "detail": "Initialiser le projet full-stack \"OmniAlert Hub\", tables SQLite/Postgres et connexion Google en 1 clic.",
+          "done": false
+        },
+        {
+          "id": "d1-2",
+          "day": 1,
+          "title": "Action Cœur (\"Résultat en moins de 15 secondes\")",
+          "detail": "Implémenter le moteur principal sans friction pour démontrer la valeur immédiatement en vidéo.",
+          "done": false
+        },
+        {
+          "id": "d1-3",
+          "day": 1,
+          "title": "Interface Matérielle Sobre & Export Propre",
+          "detail": "Écran principal ultra-lisible sur mobile et PC, export PDF/lien et gestion des erreurs.",
+          "done": false
+        },
+        {
+          "id": "d2-1",
+          "day": 2,
+          "title": "Paywall Souple & Abonnement Stripe",
+          "detail": "1 essai gratuit immédiat puis déblocage par abonnement mensuel ou annuel avec Apple Pay.",
+          "done": false
+        },
+        {
+          "id": "d2-2",
+          "day": 2,
+          "title": "Landing Page alignée sur le Hook TikTok",
+          "detail": "Promesse directe en haut de page + démo interactive en direct sans créer de compte.",
+          "done": false
+        },
+        {
+          "id": "d2-3",
+          "day": 2,
+          "title": "Mise en ligne & Tournage des 3 vidéos courtes",
+          "detail": "Déployer en production et filmer les 3 scripts TikTok/Reels inclus dans le dossier.",
+          "done": false
+        }
+      ],
+      "masterPrompt": "Act as a senior full-stack engineer and build a production-ready Micro-SaaS called OmniAlert Hub using Next.js 14 App Router, TypeScript, Tailwind CSS, Supabase, and Stripe. The core feature is a single unified POST endpoint /api/v1/notify that accepts an API key, an alert title, markdown body, priority level, and an array of target destinations. In the backend, leverage an isolated micro-worker running the Apprise notification engine in Python or a Node equivalent to distribute alerts to Discord, Telegram, Pushover, Slack, and Matrix simultaneously. Build a clean dashboard featuring: 1) Secure API key generation with usage quotas, 2) Visual channel manager where users input webhook URLs, bot tokens, and user IDs with a live test button, 3) Real-time delivery logs table showing status codes, latencies, and payload inspection, 4) Prebuilt integration snippets for Stripe webhooks, GitHub Actions, and Supabase Database Webhooks. Implement Stripe billing with a single 29 EUR per month plan granting 50000 alerts per month, using Supabase RLS and webhook handlers for automatic account provisioning and rate limiting via Upstash Redis.",
+      "sourceLabel": "Apprise v2.4.0 – 200M+ Downloads, 200 Services",
+      "sourceUrl": "https://github.com/caronc/apprise",
+      "detectedAt": "2026-12-07T21:38:13.512Z",
+      "saved": false
+    },
+    {
       "id": "vetted-3",
       "title": "DevisVoix BTP — Du Vocal Camion au Devis PDF Conforme en 25 Secondes",
       "category": "SaaS Vertical Artisans",
@@ -583,6 +657,80 @@
       "sourceLabel": "Croissance TikTok Shop Europe 2026",
       "sourceUrl": "https://www.trustmrr.com",
       "detectedAt": "2026-11-25T22:23:46.756Z",
+      "saved": false
+    },
+    {
+      "id": "ai-1796679493512-1",
+      "title": "AgentPurge",
+      "category": "AI Developer Tooling / Context Optimization",
+      "score": 91,
+      "status": "ready_for_review",
+      "approvedAt": null,
+      "provenBenchmark": "Repomix (10k+ stars GitHub) et PromptPerfect ($18K MRR)",
+      "mrrPotential": "3 800 € - 9 500 € / mois",
+      "priceEur": 19,
+      "pricing": "19 € / mois pour nettoyage illimité de mémoire d agent et surveillance de contexte IDE",
+      "problem": "Claude Code, Cursor et les agents IA en CLI stockent des centaines de fragments mémoires obsolètes, notes de scratchpad et instructions contradictoires, ce qui fait exploser les coûts de tokens et entraîne des hallucinations répétées.",
+      "solution": "Un utilitaire CLI doublé d un dashboard web qui scanne automatiquement les répertoires de contexte de Claude Code et Cursor, identifie les notes périmées par analyse sémantique, et compresse l état mémoire avant chaque prompt.",
+      "whyItWorks": "Chaque développeur intensif sur Claude 3.7 Sonnet dépense entre 50 et 200 euros par mois en API. Réduire la consommation de tokens de 30% tout en supprimant les bugs d hallucination produit un retour sur investissement immédiat et mesurable.",
+      "tiktokScripts": [
+        {
+          "angle": "Format TikTok #1",
+          "script": "Ton Claude Code commence à halluciner et ta facture Anthropic explose ? Voici le fichier caché qui ruine tes prompts."
+        },
+        {
+          "angle": "Format TikTok #2",
+          "script": "J ai réduit mes coûts d API de 35% sur Cursor et Claude Code avec ce nettoyeur de mémoire en une seule commande."
+        }
+      ],
+      "sprintTasks": [
+        {
+          "id": "d1-1",
+          "day": 1,
+          "title": "Architecture, Schéma de données & Auth rapide",
+          "detail": "Initialiser le projet full-stack \"AgentPurge\", tables SQLite/Postgres et connexion Google en 1 clic.",
+          "done": false
+        },
+        {
+          "id": "d1-2",
+          "day": 1,
+          "title": "Action Cœur (\"Résultat en moins de 15 secondes\")",
+          "detail": "Implémenter le moteur principal sans friction pour démontrer la valeur immédiatement en vidéo.",
+          "done": false
+        },
+        {
+          "id": "d1-3",
+          "day": 1,
+          "title": "Interface Matérielle Sobre & Export Propre",
+          "detail": "Écran principal ultra-lisible sur mobile et PC, export PDF/lien et gestion des erreurs.",
+          "done": false
+        },
+        {
+          "id": "d2-1",
+          "day": 2,
+          "title": "Paywall Souple & Abonnement Stripe",
+          "detail": "1 essai gratuit immédiat puis déblocage par abonnement mensuel ou annuel avec Apple Pay.",
+          "done": false
+        },
+        {
+          "id": "d2-2",
+          "day": 2,
+          "title": "Landing Page alignée sur le Hook TikTok",
+          "detail": "Promesse directe en haut de page + démo interactive en direct sans créer de compte.",
+          "done": false
+        },
+        {
+          "id": "d2-3",
+          "day": 2,
+          "title": "Mise en ligne & Tournage des 3 vidéos courtes",
+          "detail": "Déployer en production et filmer les 3 scripts TikTok/Reels inclus dans le dossier.",
+          "done": false
+        }
+      ],
+      "masterPrompt": "Act as a principal systems engineer specializing in LLM context management and build a commercial developer tool named AgentPurge. Construct an open-source CLI written in Node.js/TypeScript coupled with a premium Next.js 14 web dashboard. The CLI must scan local developer directories containing Claude Code memory notes, Cursor scratchpads, and agent session states (.claude/, .cursorrules, local cache). It calculates a staleness score for each memory chunk by checking timestamp recency, file references existence, and semantic redundancy via vector embeddings. The tool then outputs an optimized, deduplicated context file and automatically archives deprecated notes. Create the accompanying SaaS platform that tracks token savings, visualizes memory dependency graphs, and generates custom agent optimization policies. Integrate Supabase for developer authentication, Upstash Redis for caching metrics, and Stripe for a 19 EUR monthly subscription unlocking team sharing, automated git pre-commit hooks, and advanced memory retention rules.",
+      "sourceLabel": "Agent-librarian – find stale notes in Claude Code memory",
+      "sourceUrl": "https://github.com/gesposito/agent-librarian",
+      "detectedAt": "2026-12-07T21:38:13.512Z",
       "saved": false
     },
     {
@@ -1148,183 +1296,43 @@
       "sourceUrl": "https://ibexlang.org/polars.html",
       "detectedAt": "2026-12-05T19:14:35.289Z",
       "saved": false
-    },
-    {
-      "id": "live-1795913752717-0",
-      "title": "Opportunité Web — I made Horizontal News, a column-based Hacker News reader",
-      "category": "Détection Live Web",
-      "score": 83,
-      "status": "ready_for_review",
-      "approvedAt": null,
-      "provenBenchmark": "Signal actif sur Show HN (3 interactions)",
-      "mrrPotential": "2 500 € – 7 500 € / mois",
-      "priceEur": 29,
-      "pricing": "29 € / mois",
-      "problem": "Ce besoin émerge aujourd'hui côté anglophone (« I made Horizontal News, a column-based Hacker News reader »), sans équivalent francophone simple.",
-      "solution": "Construire en 48h un micro-outil focalisé sur la fonctionnalité principale et distribué via TikTok organique.",
-      "whyItWorks": "Demande prouvée en temps réel sans budget publicitaire.",
-      "tiktokScripts": [
-        {
-          "angle": "Démonstration écran 12s",
-          "script": "0-3s : « Cet outil vient de sortir aux US, j'ai codé la version française en 48h ». 3-12s : Résolution du problème en direct à l'écran."
-        }
-      ],
-      "sprintTasks": [
-        {
-          "id": "d1-1",
-          "day": 1,
-          "title": "Architecture, Schéma de données & Auth rapide",
-          "detail": "Initialiser le projet full-stack \"Opportunité Web — I made Horizontal News, a column-based Hacker News reader\", tables SQLite/Postgres et connexion Google en 1 clic.",
-          "done": false
-        },
-        {
-          "id": "d1-2",
-          "day": 1,
-          "title": "Action Cœur (\"Résultat en moins de 15 secondes\")",
-          "detail": "Implémenter le moteur principal sans friction pour démontrer la valeur immédiatement en vidéo.",
-          "done": false
-        },
-        {
-          "id": "d1-3",
-          "day": 1,
-          "title": "Interface Matérielle Sobre & Export Propre",
-          "detail": "Écran principal ultra-lisible sur mobile et PC, export PDF/lien et gestion des erreurs.",
-          "done": false
-        },
-        {
-          "id": "d2-1",
-          "day": 2,
-          "title": "Paywall Souple & Abonnement Stripe",
-          "detail": "1 essai gratuit immédiat puis déblocage par abonnement mensuel ou annuel avec Apple Pay.",
-          "done": false
-        },
-        {
-          "id": "d2-2",
-          "day": 2,
-          "title": "Landing Page alignée sur le Hook TikTok",
-          "detail": "Promesse directe en haut de page + démo interactive en direct sans créer de compte.",
-          "done": false
-        },
-        {
-          "id": "d2-3",
-          "day": 2,
-          "title": "Mise en ligne & Tournage des 3 vidéos courtes",
-          "detail": "Déployer en production et filmer les 3 scripts TikTok/Reels inclus dans le dossier.",
-          "done": false
-        }
-      ],
-      "masterPrompt": "Tu es un architecte SaaS full-stack senior. Construis le MVP complet prêt pour la production en 48h inspiré du signal validé \"I made Horizontal News, a column-based Hacker News reader\" (https://hzn.jero.zone/), adapté au marché francophone.\n\n1. DESIGN MATÉRIEL SOBRE (ZÉRO SLOP IA) :\n- Palette ardoise mate (#111317) / pierre chaude (#EBE7DF), typographie nette, aucun emoji ni bouton criard.\n- Interface centrée sur UNE action principale délivrant un résultat concret en moins de 15 secondes dès l'arrivée.\n\n2. ARCHITECTURE TECHNIQUE COMPLÈTE (SPRINT 48H) :\n- Frontend React + TypeScript + Backend Node/REST avec persistance locale/SQLite.\n- Essai immédiat sans carte bancaire (1 utilisation offerte) suivi d'un Paywall Stripe clair à 29€/mois.\n- Export propre des livrables (PDF / Lien partageable / CSV) et historique client.\n- Landing page haute conversion alignée sur l'accroche vidéo TikTok.\n\n3. QUALITÉ :\n- Zéro bouton factice, 0 erreur TypeScript et 0 warning au lint.",
-      "sourceLabel": "Show HN (3 pts)",
-      "sourceUrl": "https://hzn.jero.zone/",
-      "detectedAt": "2026-11-29T00:55:52.717Z",
-      "saved": false
-    },
-    {
-      "id": "live-1795905352279-0",
-      "title": "Opportunité Web — A daily game where four LLMs try to predict your answer",
-      "category": "Détection Live Web",
-      "score": 83,
-      "status": "ready_for_review",
-      "approvedAt": null,
-      "provenBenchmark": "Signal actif sur Show HN (3 interactions)",
-      "mrrPotential": "2 500 € – 7 500 € / mois",
-      "priceEur": 29,
-      "pricing": "29 € / mois",
-      "problem": "Ce besoin émerge aujourd'hui côté anglophone (« A daily game where four LLMs try to predict your answer »), sans équivalent francophone simple.",
-      "solution": "Construire en 48h un micro-outil focalisé sur la fonctionnalité principale et distribué via TikTok organique.",
-      "whyItWorks": "Demande prouvée en temps réel sans budget publicitaire.",
-      "tiktokScripts": [
-        {
-          "angle": "Démonstration écran 12s",
-          "script": "0-3s : « Cet outil vient de sortir aux US, j'ai codé la version française en 48h ». 3-12s : Résolution du problème en direct à l'écran."
-        }
-      ],
-      "sprintTasks": [
-        {
-          "id": "d1-1",
-          "day": 1,
-          "title": "Architecture, Schéma de données & Auth rapide",
-          "detail": "Initialiser le projet full-stack \"Opportunité Web — A daily game where four LLMs try to predict your answer\", tables SQLite/Postgres et connexion Google en 1 clic.",
-          "done": false
-        },
-        {
-          "id": "d1-2",
-          "day": 1,
-          "title": "Action Cœur (\"Résultat en moins de 15 secondes\")",
-          "detail": "Implémenter le moteur principal sans friction pour démontrer la valeur immédiatement en vidéo.",
-          "done": false
-        },
-        {
-          "id": "d1-3",
-          "day": 1,
-          "title": "Interface Matérielle Sobre & Export Propre",
-          "detail": "Écran principal ultra-lisible sur mobile et PC, export PDF/lien et gestion des erreurs.",
-          "done": false
-        },
-        {
-          "id": "d2-1",
-          "day": 2,
-          "title": "Paywall Souple & Abonnement Stripe",
-          "detail": "1 essai gratuit immédiat puis déblocage par abonnement mensuel ou annuel avec Apple Pay.",
-          "done": false
-        },
-        {
-          "id": "d2-2",
-          "day": 2,
-          "title": "Landing Page alignée sur le Hook TikTok",
-          "detail": "Promesse directe en haut de page + démo interactive en direct sans créer de compte.",
-          "done": false
-        },
-        {
-          "id": "d2-3",
-          "day": 2,
-          "title": "Mise en ligne & Tournage des 3 vidéos courtes",
-          "detail": "Déployer en production et filmer les 3 scripts TikTok/Reels inclus dans le dossier.",
-          "done": false
-        }
-      ],
-      "masterPrompt": "Tu es un architecte SaaS full-stack senior. Construis le MVP complet prêt pour la production en 48h inspiré du signal validé \"A daily game where four LLMs try to predict your answer\" (https://enduser.fun/), adapté au marché francophone.\n\n1. DESIGN MATÉRIEL SOBRE (ZÉRO SLOP IA) :\n- Palette ardoise mate (#111317) / pierre chaude (#EBE7DF), typographie nette, aucun emoji ni bouton criard.\n- Interface centrée sur UNE action principale délivrant un résultat concret en moins de 15 secondes dès l'arrivée.\n\n2. ARCHITECTURE TECHNIQUE COMPLÈTE (SPRINT 48H) :\n- Frontend React + TypeScript + Backend Node/REST avec persistance locale/SQLite.\n- Essai immédiat sans carte bancaire (1 utilisation offerte) suivi d'un Paywall Stripe clair à 29€/mois.\n- Export propre des livrables (PDF / Lien partageable / CSV) et historique client.\n- Landing page haute conversion alignée sur l'accroche vidéo TikTok.\n\n3. QUALITÉ :\n- Zéro bouton factice, 0 erreur TypeScript et 0 warning au lint.",
-      "sourceLabel": "Show HN (3 pts)",
-      "sourceUrl": "https://enduser.fun/",
-      "detectedAt": "2026-11-28T22:35:52.279Z",
-      "saved": false
     }
   ],
   "rawSignals": [
     {
       "source": "Show HN",
-      "title": "JXScript – fork of QuickJS reaches 99.996% on Test262",
-      "url": "https://github.com/jaxcore/jxscript",
+      "title": "Apprise v2.4.0 – 200M+ Downloads, 200 Services – A WUPHF reality",
+      "url": "https://github.com/caronc/apprise",
       "points": 1,
-      "createdAt": "2026-12-07T20:39:07Z"
+      "createdAt": "2026-12-07T21:26:31Z"
     },
     {
       "source": "Show HN",
-      "title": "How to Master Sales in the Shortest Time?",
-      "url": "https://www.therawlogs.com/how-to-master-sales-in-the-shortest-time/",
-      "points": 2,
-      "createdAt": "2026-12-07T20:27:47Z"
-    },
-    {
-      "source": "Show HN",
-      "title": "Pay-per-call B2B/dev APIs over HTTP 402 (x402), $0.001–$0.005/call",
-      "url": "https://radarbg.com/x402",
+      "title": "Pelican on a bike, but every point is a graph node",
+      "url": "https://pelican-graph.pelican-graph-pages.workers.dev/",
       "points": 1,
-      "createdAt": "2026-12-07T20:25:11Z"
+      "createdAt": "2026-12-07T21:23:17Z"
     },
     {
       "source": "Show HN",
-      "title": "Spark to Wheels – Interactive 3D lessons that teach how a car works",
-      "url": "https://sparktowheels.com",
+      "title": "PickFathom – Spec-first monitor finder with explicit unknowns",
+      "url": "https://pickfathom.com/monitors/find/",
       "points": 1,
-      "createdAt": "2026-12-07T20:19:21Z"
+      "createdAt": "2026-12-07T21:17:49Z"
     },
     {
       "source": "Show HN",
-      "title": "Word of Model, a review site for agents",
-      "url": "https://word-of-model.com/",
-      "points": 3,
-      "createdAt": "2026-12-07T20:15:43Z"
+      "title": "I built a rocket factory simulator for iOS",
+      "url": "https://factorx.space/",
+      "points": 1,
+      "createdAt": "2026-12-07T21:09:06Z"
+    },
+    {
+      "source": "Show HN",
+      "title": "Agent-librarian – find the stale notes in Claude Code's memory",
+      "url": "https://github.com/gesposito/agent-librarian",
+      "points": 1,
+      "createdAt": "2026-12-07T21:08:45Z"
     }
   ],
   "roomDevices": [
@@ -1395,6 +1403,24 @@
     }
   ],
   "agentLogs": [
+    {
+      "id": "log-1796679493512-0l6s",
+      "timestamp": "2026-12-07T21:38:13.512Z",
+      "category": "radar",
+      "message": "Cycle de veille #159 terminé : 5 signaux web analysés."
+    },
+    {
+      "id": "log-1796679337787-lo0c",
+      "timestamp": "2026-12-07T21:35:37.787Z",
+      "category": "room",
+      "message": "Scan écosystème terminé (3 équipements réseau, 1 Google Home Cast actif)."
+    },
+    {
+      "id": "log-1796678214761-h640",
+      "timestamp": "2026-12-07T21:16:54.761Z",
+      "category": "radar",
+      "message": "Cycle de veille #158 terminé : 5 signaux web analysés."
+    },
     {
       "id": "log-1796678137845-1voh",
       "timestamp": "2026-12-07T21:15:37.845Z",
@@ -1616,32 +1642,14 @@
       "timestamp": "2026-12-05T18:54:35.124Z",
       "category": "radar",
       "message": "Cycle de veille #144 terminé : 5 signaux web analysés."
-    },
-    {
-      "id": "log-1796495677338-grsg",
-      "timestamp": "2026-12-05T18:34:37.338Z",
-      "category": "room",
-      "message": "Scan écosystème terminé (3 équipements réseau, 1 Google Home Cast actif)."
-    },
-    {
-      "id": "log-1796495675175-fsqx",
-      "timestamp": "2026-12-05T18:34:35.175Z",
-      "category": "radar",
-      "message": "Cycle de veille #143 terminé : 5 signaux web analysés."
-    },
-    {
-      "id": "log-1796494477399-ubfg",
-      "timestamp": "2026-12-05T18:14:37.399Z",
-      "category": "room",
-      "message": "Scan écosystème terminé (3 équipements réseau, 1 Google Home Cast actif)."
     }
   ],
   "homeAssistant": {
     "baseUrl": "",
     "token": ""
   },
-  "lastScanAt": "2026-12-07T21:09:28.656Z",
-  "scanCount": 157,
+  "lastScanAt": "2026-12-07T21:38:13.512Z",
+  "scanCount": 159,
   "roomNotes": [
     {
       "id": "n-1",

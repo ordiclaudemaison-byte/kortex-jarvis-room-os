@@ -2724,6 +2724,53 @@ async function handleAssistantCommand(rawText, geminiApiKey = '') {
   return { reply, clientEffect, store: getHydratedStore() };
 }
 
+// Relais cloud -> local : les commandes Google Smart Home/webhook arrivent sur Render (toujours allumé),
+// mais seul le PC local a accès au Google Nest sur le réseau de la chambre. Le PC écoute donc le flux SSE
+// de l'instance Render et prononce lui-même la réponse sur l'enceinte quand une commande cloud arrive.
+const CLOUD_RELAY_URL = process.env.KORTEX_CLOUD_RELAY_URL || '';
+let lastRelaySpokenAt = '';
+async function connectCloudRelay() {
+  if (!CLOUD_RELAY_URL) return;
+  try {
+    const resp = await fetch(CLOUD_RELAY_URL, { headers: { Accept: 'text/event-stream' } });
+    if (!resp.ok || !resp.body) throw new Error(`relay http ${resp.status}`);
+    pushLog('system', 'Relais cloud Kortex connecté (Render -> enceinte locale).');
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() || '';
+      for (const part of parts) {
+        const dataLine = part.split('\n').find((l) => l.startsWith('data: '));
+        if (!dataLine) continue;
+        try {
+          const payload = JSON.parse(dataLine.slice(6));
+          const live = payload.jarvisLiveState;
+          if (live?.phase === 'speaking' && live.reply && live.updatedAt !== lastRelaySpokenAt) {
+            lastRelaySpokenAt = live.updatedAt;
+            if (secrets.speakOnGoogleHome) {
+              await castBridge.ensureDiscovered(store.knownCastIps || []);
+              const sp = castBridge.devices[0];
+              if (sp) void castBridge.speakOnGoogleHome(sp.ip, getLanIp(sp.ip), PORT, String(live.reply).slice(0, 260));
+            }
+          }
+        } catch {
+          // chunk SSE incomplet/malformé, on ignore
+        }
+      }
+    }
+  } catch (err) {
+    pushLog('system', `Relais cloud Kortex coupé : ${String(err?.message || '').slice(0, 80)}`);
+  } finally {
+    setTimeout(connectCloudRelay, 5000);
+  }
+}
+void connectCloudRelay();
+
 // Initial boot, cold-boot Wi-Fi retry recovery for Google Home, & 24/7 recurring scans
 void scanRoomHardware();
 void runBusinessRadarScan();
