@@ -15,6 +15,10 @@ dist-ssr
 # Secrets & local hardware binaries (never push to Cloud Git!)
 .env
 data/kortex-secrets.json
+data/kortex-store.json
+data/kortex-store-v2.json
+data/kortex-store-v3.json
+data/ipad-springboard-backup.json
 data/cast-audio/tts-*
 data/cast-audio/test-*
 tools/ipad-venv
