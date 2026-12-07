@@ -1341,18 +1341,6 @@
       "brightness": 80
     },
     {
-      "id": "lan-ca-5e-8c-42-08-82",
-      "name": "Appareil Wi-Fi (192.168.0.11)",
-      "ip": "192.168.0.11",
-      "mac": "ca-5e-8c-42-08-82",
-      "vendor": "Équipement Wi-Fi Chambre",
-      "category": "screen",
-      "protocol": "lan_discovered",
-      "online": true,
-      "powerOn": true,
-      "brightness": 80
-    },
-    {
       "id": "lan-5c-f8-21-ec-e1-25",
       "name": "Appareil Wi-Fi (192.168.0.82)",
       "ip": "192.168.0.82",
@@ -1407,6 +1395,30 @@
     }
   ],
   "agentLogs": [
+    {
+      "id": "log-1796678137845-1voh",
+      "timestamp": "2026-12-07T21:15:37.845Z",
+      "category": "room",
+      "message": "Scan écosystème terminé (3 équipements réseau, 1 Google Home Cast actif)."
+    },
+    {
+      "id": "log-1796677768656-homo",
+      "timestamp": "2026-12-07T21:09:28.656Z",
+      "category": "radar",
+      "message": "Cycle de veille #157 terminé : 5 signaux web analysés."
+    },
+    {
+      "id": "log-1796677737902-92mu",
+      "timestamp": "2026-12-07T21:08:57.902Z",
+      "category": "room",
+      "message": "Scan écosystème terminé (4 équipements réseau, 1 Google Home Cast actif)."
+    },
+    {
+      "id": "log-1796676538000-arp3",
+      "timestamp": "2026-12-07T20:48:58.000Z",
+      "category": "room",
+      "message": "Scan écosystème terminé (4 équipements réseau, 1 Google Home Cast actif)."
+    },
     {
       "id": "log-1796676219469-xj8g",
       "timestamp": "2026-12-07T20:43:39.469Z",
@@ -1622,38 +1634,14 @@
       "timestamp": "2026-12-05T18:14:37.399Z",
       "category": "room",
       "message": "Scan écosystème terminé (3 équipements réseau, 1 Google Home Cast actif)."
-    },
-    {
-      "id": "log-1796494475173-jmqg",
-      "timestamp": "2026-12-05T18:14:35.173Z",
-      "category": "radar",
-      "message": "Cycle de veille #142 terminé : 5 signaux web analysés."
-    },
-    {
-      "id": "log-1796493277358-eow4",
-      "timestamp": "2026-12-05T17:54:37.358Z",
-      "category": "room",
-      "message": "Scan écosystème terminé (3 équipements réseau, 1 Google Home Cast actif)."
-    },
-    {
-      "id": "log-1796493275187-fnl7",
-      "timestamp": "2026-12-05T17:54:35.187Z",
-      "category": "radar",
-      "message": "Cycle de veille #141 terminé : 5 signaux web analysés."
-    },
-    {
-      "id": "log-1796492091198-q8gc",
-      "timestamp": "2026-12-05T17:34:51.198Z",
-      "category": "room",
-      "message": "Voix IA (3312 ms) : « Bonjour Gheda, je suis prêt si tu as besoin de quelque chose, sinon continue bien ta chans »"
     }
   ],
   "homeAssistant": {
     "baseUrl": "",
     "token": ""
   },
-  "lastScanAt": "2026-12-07T20:43:39.469Z",
-  "scanCount": 156,
+  "lastScanAt": "2026-12-07T21:09:28.656Z",
+  "scanCount": 157,
   "roomNotes": [
     {
       "id": "n-1",

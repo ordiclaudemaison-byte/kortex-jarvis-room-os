@@ -10,3 +10,7 @@ services:
         value: production
       - key: GEMINI_API_KEY
         sync: false
+      - key: GOOGLE_SMARTHOME_CLIENT_ID
+        value: kortex-jarvis-client
+      - key: GOOGLE_SMARTHOME_CLIENT_SECRET
+        sync: false

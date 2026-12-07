@@ -11,6 +11,7 @@ import { AndroidAdbBridge } from './adbBridge.mjs';
 import { JarvisAutonomousBrain } from './jarvisBrain.mjs';
 import { renderLegacyIpadHtml } from './ipadLegacyView.mjs';
 import { ServerRoomMicEngine } from './serverMic.mjs';
+import { createGoogleSmartHomeAuth, handleSmartHomeFulfillment } from './googleSmartHome.mjs';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -20,6 +21,11 @@ const STORE_PATH = path.join(DATA_DIR, 'kortex-store-v3.json');
 const SECRETS_PATH = path.join(DATA_DIR, 'kortex-secrets.json');
 const DIST_DIR = path.join(__dirname, 'dist');
 const PORT = Number(process.env.PORT) || 5175;
+const GOOGLE_SMARTHOME_CLIENT_ID = process.env.GOOGLE_SMARTHOME_CLIENT_ID || 'kortex-jarvis-client';
+const GOOGLE_SMARTHOME_CLIENT_SECRET = process.env.GOOGLE_SMARTHOME_CLIENT_SECRET || '';
+const googleSmartHomeAuth = GOOGLE_SMARTHOME_CLIENT_SECRET
+  ? createGoogleSmartHomeAuth(GOOGLE_SMARTHOME_CLIENT_ID, GOOGLE_SMARTHOME_CLIENT_SECRET)
+  : null;
 const castBridge = new GoogleHomeBridge(AUDIO_CAST_DIR);
 const adbBridge = new AndroidAdbBridge(__dirname);
 const jarvisBrain = new JarvisAutonomousBrain();
@@ -3334,6 +3340,25 @@ const server = http.createServer(async (req, res) => {
     }
     const result = await handleAssistantCommand(cmd);
     return sendJson(res, 200, { ok: true, cmd, reply: result.reply, actions: result.actions || [] });
+  }
+
+  // Google Smart Home ("Hey Google, allume Jarvis Bonjour") — account linking OAuth
+  if (url.pathname === '/oauth/authorize' && req.method === 'GET' && googleSmartHomeAuth) {
+    return googleSmartHomeAuth.handleAuthorize(url, res);
+  }
+  if (url.pathname === '/oauth/token' && req.method === 'POST' && googleSmartHomeAuth) {
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+    const params = new URLSearchParams(raw);
+    return googleSmartHomeAuth.handleToken(params, res);
+  }
+  if (url.pathname === '/api/google-smarthome' && req.method === 'POST') {
+    if (!googleSmartHomeAuth || !googleSmartHomeAuth.isValidBearer(req)) {
+      return sendJson(res, 401, { error: 'unauthorized' });
+    }
+    const body = await readBody(req);
+    const result = await handleSmartHomeFulfillment(body, (cmd) => handleAssistantCommand(cmd));
+    return sendJson(res, 200, result);
   }
 
   // Ultra-fast pure ES5 Wall Dashboard for older iPads (iPad mini 1 / iOS 9.3.5)
