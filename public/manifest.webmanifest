@@ -1,0 +1,17 @@
+{
+  "name": "KORTEX — Hub Chambre & Agent Business",
+  "short_name": "Kortex",
+  "description": "Tableau de bord connecté pour ta chambre et radar autonome d'opportunités business 24/7",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14213D",
+  "theme_color": "#14213D",
+  "icons": [
+    {
+      "src": "/kortex-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

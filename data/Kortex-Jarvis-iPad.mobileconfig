@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>AutoJoin</key>
+			<true/>
+			<key>CaptiveBypass</key>
+			<false/>
+			<key>DisableAssociationMACRandomization</key>
+			<false/>
+			<key>EncryptionType</key>
+			<string>WPA2</string>
+			<key>HIDDEN_NETWORK</key>
+			<false/>
+			<key>Password</key>
+			<string>JarvisChambre2026</string>
+			<key>PayloadDescription</key>
+			<string>Connexion automatique au reseau Wi-Fi WPA2 2.4 GHz de la chambre</string>
+			<key>PayloadDisplayName</key>
+			<string>Wi-Fi Jarvis-Chambre</string>
+			<key>PayloadIdentifier</key>
+			<string>com.kortex.jarvis.wifi</string>
+			<key>PayloadType</key>
+			<string>com.apple.wifi.managed</string>
+			<key>PayloadUUID</key>
+			<string>7142133A-3A48-4CBF-A750-E8C95C745792</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>ProxyType</key>
+			<string>None</string>
+			<key>SSID_STR</key>
+			<string>Jarvis-Chambre</string>
+		</dict>
+		<dict>
+			<key>FullScreen</key>
+			<true/>
+			<key>Icon</key>
+			<data>
+			iVBORw0KGgoAAAANSUhEUgAAAJgAAACYCAIAAACXoLd2AAAFJ0lE
+			QVR4nO3dQUojQRQG4DbkAuJiCAiCLl0UzMITOBeYXGSO4kXiBfQE
+			LgZq4VIhIHiNATMTMrZJqqqr3vvfq//fKSHdXV/e6+ouTZ+cnn0b
+			GPuZae8AUyeEdBJCOgkhnYSQTkJIJyGkkxDSSQjpJIR0EkI6CSGd
+			hJBOMhfe3sXV9dBN1i/PYts6EVjG6gpPC7Ut5Jjw/e116CaL80sx
+			zlaQnwi78jsq2oKzPuQuYed+h0XrclaG3CqSMIWzomXNyw8qJmb7
+			Ka84DaxTkSRUL80KFUlFhNKcCklFEMs650hObdRHbxLk5kNExenZ
+			jOGUoiyHpCKUZSEkb5+2S9nYTlr9YFMd58evn7s/PtzdD8l5f3sd
+			355tWJFsqomKX/6mUYPlwnK17DPLtSxLNiTLsUAry7KsKFmRFZLi
+			1Lou8yA5WZVM1miXVCQnq61TMMJsrU4i/Vd0AolPjykvCze3g6Nk
+			rEciz1djGl471KNzmaw7A5tsbg4kLlXarsiJfuP3KRZ9uLs/YFmg
+			mJt5z351RfdZCijam+zEp8d2itM3NDaTUbRUkTJ+X240qzrF5ExW
+			pIoiyNadVGTZIIZjNZT7tgWlKRxoyKzhDjmjvPvi9K3Ep0dYS1xI
+			sev68O8dUrYIa4kImTKgLUYzpIlitlm4yY6WYu77o82AsCCPjk64
+			uZUphZCwISjLmS1FqX35G0OWiOfIcRRPSOFj0zhg6BV5YKQQphVh
+			/z6AGENAgiuasNSHNKGIb6kPaUURea/0Ifd9kGHHa9i/b7pFqQmp
+			3o48HRFia0UuR9g9VIO02FSRGyxiRTJmIK2XI2BRAlWkLUW0fQaC
+			ZIxB+rvqQDhGlIrE6VFG9xwFkjEG2UNfVTnSue/utFp+3/1xufrd
+			Yivh5lb9AwoBKUC4+8tGnLqZd0LonlP0HCnQf1bHFAteWRzJfqs/
+			awWZvls/Cn3IilllFplAUYrFFWTP8QO5KiovN0XpB7LzENJJCOkk
+			hHQSP5DLojs1bu7v+IHsPK4gl5nl5aYcISDVF4B8HMXM2Q3JZXKR
+			CZSj5A1Yh8tYyw+hA7dsPHVUz5AHOF0SAkG2+xaipYic+glSYbKj
+			vm7n9Uj1Z62MK0iE7mR6zxUge+iuQfwYUSqS8QMJ0qOM7rMOJNS/
+			iPr4d12gimRMQlovyohUjqAViW8Z8fZQE9LfdUjQOyLlirTYYCNY
+			U8VtrciWEXKvICCRvzvT0DeS6kNasYzAiiiQ+JYRWxFlYfloFJ+Z
+			EgE+RpYqEvPZDBHvCRYGIBMtcR4EGmAU4SBBHmcUAR7r5OEcmfLM
+			lOmPt3b23HtEyKxvIZouGps9pVIyuJC53ygVd17ZaN4Eq4gOWfxo
+			qlj7JIpMCDrZARzHAK9ooCJ1nxoXLBAagxTmDHYITUIWPN7at59t
+			yOqiwazfNienZ9/SX31xdT0Mw/vb6wCcaPm6fpvF+eUwDOuX5y4q
+			0qJQ15cfTBPITdUz7VIwwnmQ6S2bmZ6s0WZrdZJZ2ceE3RVnvroJ
+			K9JJSiBZlGjlOLUi2WDrZsp4FkJy+touZWNbXpFssCBNtUJrpSWI
+			YrVZK0+W6qM3FXL7IaJlWbbjNnHaUaEiaamumL0embJaib9g6Yyw
+			/p0dlqaWYuWK/FSXLM1xdmcSda/F60OOOSm6+H9e2uJ2SivILzl7
+			E12Mriva3RFrC7mPs8OsG6/JS0B2i7oW/IMKaUimUbiw7CSEdBJC
+			OgkhnYSQTkJIJyGkkxDSSQjpJIR0EkI6CSEHH/kDVGFCZMuLcoAA
+			AAAASUVORK5CYII=
+			</data>
+			<key>IgnoreManifestScope</key>
+			<true/>
+			<key>IsRemovable</key>
+			<true/>
+			<key>Label</key>
+			<string>Jarvis Chambre</string>
+			<key>PayloadDescription</key>
+			<string>Tableau de bord plein ecran Jarvis / Kortex Chambre</string>
+			<key>PayloadDisplayName</key>
+			<string>Jarvis Chambre (Plein Ecran)</string>
+			<key>PayloadIdentifier</key>
+			<string>com.kortex.jarvis.webclip</string>
+			<key>PayloadType</key>
+			<string>com.apple.webClip.managed</string>
+			<key>PayloadUUID</key>
+			<string>7142133A-3A48-4CBF-A750-E8C95C745791</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>Precomposed</key>
+			<true/>
+			<key>URL</key>
+			<string>http://192.168.137.1:5175/ipad</string>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Connecte automatiquement l'iPad au Wi-Fi Jarvis-Chambre (WPA2) et installe l'application plein ecran Jarvis Chambre.</string>
+	<key>PayloadDisplayName</key>
+	<string>Jarvis Chambre - Wi-Fi &amp; Panneau iPad</string>
+	<key>PayloadIdentifier</key>
+	<string>com.kortex.jarvis.profile</string>
+	<key>PayloadOrganization</key>
+	<string>Kortex Room OS</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>7142133A-3A48-4CBF-A750-E8C95C745790</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

@@ -1,0 +1,468 @@
+{
+  "ideas": [
+    {
+      "id": "vetted-1",
+      "title": "PostFlow FR — Distribution Multi-Réseaux en 1 Clic pour Créateurs & Solopreneurs",
+      "category": "SaaS Créateurs & PME",
+      "score": 96,
+      "status": "ready_for_review",
+      "approvedAt": null,
+      "provenBenchmark": "Modèle validé par Post Bridge (~48 900 $/mois MRR en solo, vérifié Stripe)",
+      "mrrPotential": "4 000 € – 15 000 € / mois",
+      "pricing": "19 € / mois (Créateur) • 39 € / mois (Agence)",
+      "problem": "Publier chaque vidéo courte à la main sur TikTok, Instagram Reels, YouTube Shorts et LinkedIn prend 35 minutes par jour, et les outils classiques (Buffer/Hootsuite) facturent plus de 100 €/mois.",
+      "solution": "Un studio minimaliste à 19 €/mois : tu glisses ta vidéo verticale une seule fois, l’outil adapte automatiquement la légende/hashtags au ton de chaque plateforme et planifie partout en 8 secondes.",
+      "whyItWorks": "Rétention énorme car les créateurs publient tous les jours. Le produit se vend tout seul en se filmant en train de l’utiliser.",
+      "tiktokScripts": [
+        {
+          "angle": "Anti-logiciel cher (15s écran filmé)",
+          "script": "0-3s : Texte à l’écran « Arrête de payer 99€/mois juste pour poster tes vidéos partout ». 3-10s : Glisser-déposer d’une vidéo -> cochage TikTok + Reels + Shorts -> clic Publier. 10-15s : « J’ai codé l’outil le plus simple de France pour 19€/mois, lien en bio. »"
+        },
+        {
+          "angle": "Gain de temps brut sans parler (12s)",
+          "script": "Filmer ton écran sur le bureau de ta chambre : 1 vidéo uploadée à gauche, 4 aperçus TikTok/Insta/YT/X générés instantanément à droite avec calendrier de la semaine rempli."
+        },
+        {
+          "angle": "Build in public (Jour 1 -> 5k€/mois)",
+          "script": "« Je galérais à republier mes TikToks sur Reels et Shorts sans filigrane, donc j’ai codé mon propre répartiteur en 48h depuis ma chambre. »"
+        }
+      ],
+      "sprintTasks": [
+        {
+          "id": "d1-1",
+          "day": 1,
+          "title": "Architecture, Base de données & Authentification",
+          "detail": "Créer le squelette full-stack de \"PostFlow FR\", schéma utilisateurs/projets et connexion Google en 1 clic.",
+          "done": false
+        },
+        {
+          "id": "d1-2",
+          "day": 1,
+          "title": "Action Cœur (\"Effet Magique\" en moins de 15 secondes)",
+          "detail": "Coder le flux principal sans friction pour que le visiteur obtienne un premier résultat bluffant dès la première minute.",
+          "done": false
+        },
+        {
+          "id": "d1-3",
+          "day": 1,
+          "title": "Interface Sobre & Mobile-First (Zéro Slop IA)",
+          "detail": "Polir l’écran unique d’exécution avec typographie nette, états rapides et export/partage instantané.",
+          "done": false
+        },
+        {
+          "id": "d2-1",
+          "day": 2,
+          "title": "Paywall Souple & Abonnement Stripe (19 € / 39 €)",
+          "detail": "1 essai gratuit immédiat puis déblocage illimité par abonnement mensuel ou annuel Apple Pay / Carte.",
+          "done": false
+        },
+        {
+          "id": "d2-2",
+          "day": 2,
+          "title": "Landing Page alignée sur le Hook TikTok",
+          "detail": "Titre identique à l’accroche vidéo + démonstration interactive intégrée en haut de page.",
+          "done": false
+        },
+        {
+          "id": "d2-3",
+          "day": 2,
+          "title": "Mise en ligne & Publication des 3 premières vidéos",
+          "detail": "Déployer sur domaine propre et tourner les 3 formats courts préparés dans ce dossier.",
+          "done": false
+        }
+      ],
+      "masterPrompt": "Tu es un architecte SaaS senior. Construis le MVP complet prêt pour la production de \"PostFlow FR\", un SaaS minimaliste francophone de multi-publication vidéo courte (TikTok, Instagram Reels, YouTube Shorts, LinkedIn).\n\n1. DESIGN & ERGONOMIE (ZÉRO SLOP IA) :\n- Palette sobre matérielle : fond pierre chaude (#ECE8E0) / ardoise mate (#14171C), typographie nette, aucun emoji ni dégradé criard.\n- Interface centrée sur UNE action principale : Zone d'upload vidéo 9:16 à gauche + aperçu simultané des 4 réseaux à droite + calendrier hebdomadaire épuré.\n\n2. FONCTIONNALITÉS CLÉS À IMPLÉMENTER DE A À Z :\n- Upload vidéo glisser-déposer avec prévisualisation lecteur mobile 9:16 en direct, vérification durée/ratio et extraction vignette.\n- Générateur intelligent de légendes adaptées par réseau (ton natif TikTok court, Reels engageant, Shorts SEO, LinkedIn pro) via Gemini 3.8 Flash + édition manuelle instantanée.\n- File de programmation visuelle par glisser-déposer (créneaux optimaux pré-remplis) avec statuts Brouillon / Planifié / Publié.\n- Gestion multi-comptes (profils clients) + tableau de bord analytique sobre.\n- Tunnel Freemium -> Paywall Stripe (3 publications gratuites puis 19€/mois ou 149€/an) + Landing page haute conversion intégrée.\n\n3. LIVRABLE ATTENDU :\nApplication React + TypeScript + Backend Node/SQLite fonctionnelle immédiatement en local et prête au déploiement, compilée sans erreur ni warning.",
+      "sourceLabel": "Benchmark Stripe Vérifié (Post Bridge $48.9k MRR)",
+      "sourceUrl": "https://www.trustmrr.com",
+      "detectedAt": "2026-11-25T21:51:40.714Z",
+      "saved": true
+    },
+    {
+      "id": "vetted-2",
+      "title": "AvisPilote — Collecte QR & Réponse Automatique aux Avis Google pour Commerces Locaux",
+      "category": "Micro-SaaS B2B Local",
+      "score": 94,
+      "status": "ready_for_review",
+      "approvedAt": null,
+      "provenBenchmark": "Modèle B2B Local à faible churn (49 €–79 €/mois par établissement)",
+      "mrrPotential": "3 500 € – 9 800 € / mois (avec seulement 70 à 150 commerçants)",
+      "pricing": "49 € / mois par établissement",
+      "problem": "Un restaurant, salon de coiffure ou garage qui passe de 4.2 à 4.8 étoiles sur Google Maps gagne +30 % de clients, mais seuls 1 % des clients satisfaits pensent à laisser un avis.",
+      "solution": "Plaque QR comptoir personnalisée : client ravi (4-5 étoiles) redirigé en 1 tap vers Google Maps avec brouillon aidé ; client déçu (1-3 étoiles) orienté vers un formulaire privé gérant + réponses IA automatiques à tous les avis.",
+      "whyItWorks": "Un seul nouveau client par mois rembourse l’abonnement de 49 € du commerçant. Vendable en DM Instagram, au téléphone ou dans ta propre ville dès J+2.",
+      "tiktokScripts": [
+        {
+          "angle": "Démonstration terrain en vrai commerce",
+          "script": "0-3s : « Pourquoi ce barber a 412 avis 5 étoiles alors que son concurrent en face en a 28 ? ». 3-12s : Scan du QR code sur téléphone -> affichage ultra fluide -> avis publié en 6 secondes."
+        },
+        {
+          "angle": "Défi 10 commerçants en 24h",
+          "script": "Montrer la création d’une page démo personnalisée au nom d’un resto local en 30 secondes avant d’aller leur montrer sur place."
+        }
+      ],
+      "sprintTasks": [
+        {
+          "id": "d1-1",
+          "day": 1,
+          "title": "Architecture, Base de données & Authentification",
+          "detail": "Créer le squelette full-stack de \"AvisPilote\", schéma utilisateurs/projets et connexion Google en 1 clic.",
+          "done": false
+        },
+        {
+          "id": "d1-2",
+          "day": 1,
+          "title": "Action Cœur (\"Effet Magique\" en moins de 15 secondes)",
+          "detail": "Coder le flux principal sans friction pour que le visiteur obtienne un premier résultat bluffant dès la première minute.",
+          "done": false
+        },
+        {
+          "id": "d1-3",
+          "day": 1,
+          "title": "Interface Sobre & Mobile-First (Zéro Slop IA)",
+          "detail": "Polir l’écran unique d’exécution avec typographie nette, états rapides et export/partage instantané.",
+          "done": false
+        },
+        {
+          "id": "d2-1",
+          "day": 2,
+          "title": "Paywall Souple & Abonnement Stripe (19 € / 39 €)",
+          "detail": "1 essai gratuit immédiat puis déblocage illimité par abonnement mensuel ou annuel Apple Pay / Carte.",
+          "done": false
+        },
+        {
+          "id": "d2-2",
+          "day": 2,
+          "title": "Landing Page alignée sur le Hook TikTok",
+          "detail": "Titre identique à l’accroche vidéo + démonstration interactive intégrée en haut de page.",
+          "done": false
+        },
+        {
+          "id": "d2-3",
+          "day": 2,
+          "title": "Mise en ligne & Publication des 3 premières vidéos",
+          "detail": "Déployer sur domaine propre et tourner les 3 formats courts préparés dans ce dossier.",
+          "done": false
+        }
+      ],
+      "masterPrompt": "Tu es un architecte SaaS B2B senior. Construis le SaaS complet \"AvisPilote\" destiné aux commerces locaux francophones (restaurants, coiffeurs, garages, cabinets) pour booster leur note Google Maps.\n\n1. DESIGN & EXPÉRIENCE :\n- Page mobile client ultra-rapide (<0.5s) aux couleurs personnalisables du commerce, sans aucune inscription requise pour le client final.\n- Dashboard commerçant sobre, professionnel et lisible sur mobile comme sur PC.\n\n2. ARCHITECTURE & FONCTIONNALITÉS COMPLÈTES :\n- Créateur d'établissement en 30 secondes (nom, lien Google Maps Place ID, logo, récompense optionnelle type café offert / -10% prochain passage).\n- Générateur automatique d'affiche PDF / QR Code prêt à imprimer pour comptoir ou table.\n- Tunnel intelligent de filtrage : sélection d'expérience -> redirection directe fiche Google ou boîte de retour privé interne avec alerte immédiate au gérant.\n- Module de réponse automatique sur-mesure aux avis reçus (ton humain, mots-clés SEO locaux ville + métier) via Gemini 3.8 Flash.\n- Statistiques de scans QR, taux de conversion et évolution de la note moyenne + Paywall Stripe 49€/mois.\n\n3. LIVRABLE :\nApplication full-stack complète (Frontend + API REST + persistance locale/SQLite) prête à démontrer demain matin à un vrai commerçant.",
+      "sourceLabel": "Modèle Vertical B2B Rentable",
+      "sourceUrl": "https://www.reddit.com/r/SaaS/",
+      "detectedAt": "2026-11-25T21:51:40.715Z",
+      "saved": true
+    },
+    {
+      "id": "vetted-3",
+      "title": "ClipFiche — Transforme tout TikTok / Reel / Short sauvegardé en Fiche Actionnable",
+      "category": "App Mobile Consumer / Productivité",
+      "score": 92,
+      "status": "ready_for_review",
+      "approvedAt": null,
+      "provenBenchmark": "Modèle Consumer AI Utility viral sur TikTok (6,99 €–9,99 €/mois)",
+      "mrrPotential": "5 000 € – 20 000 € / mois",
+      "pricing": "7,99 € / mois ou 39,99 € / an",
+      "problem": "Des millions de personnes enregistrent des recettes, routines sport, lieux à visiter ou tutoriels sur TikTok et Reels mais ne les retrouvent jamais dans leurs favoris en vrac.",
+      "solution": "Tu colles ou partages un lien TikTok / Reel / YouTube Short : l’outil extrait instantanément le contenu en fiche structurée (recette avec quantités ajustables + liste de courses, séance sport avec séries, ou carnet d’adresses sur carte).",
+      "whyItWorks": "Effet « magie visuelle » immédiat en vidéo de 10 secondes sur TikTok et touche directement une habitude quotidienne de millions d’utilisateurs.",
+      "tiktokScripts": [
+        {
+          "angle": "Problème universel (Favoris TikTok)",
+          "script": "0-3s : « Avoue tu as plus de 600 TikToks enregistrés que tu n’as jamais réouverts ». 3-11s : Collage d’un TikTok cuisine -> transformation instantanée en vraie fiche recette avec grammages et liste de courses cochable."
+        }
+      ],
+      "sprintTasks": [
+        {
+          "id": "d1-1",
+          "day": 1,
+          "title": "Architecture, Base de données & Authentification",
+          "detail": "Créer le squelette full-stack de \"ClipFiche\", schéma utilisateurs/projets et connexion Google en 1 clic.",
+          "done": false
+        },
+        {
+          "id": "d1-2",
+          "day": 1,
+          "title": "Action Cœur (\"Effet Magique\" en moins de 15 secondes)",
+          "detail": "Coder le flux principal sans friction pour que le visiteur obtienne un premier résultat bluffant dès la première minute.",
+          "done": false
+        },
+        {
+          "id": "d1-3",
+          "day": 1,
+          "title": "Interface Sobre & Mobile-First (Zéro Slop IA)",
+          "detail": "Polir l’écran unique d’exécution avec typographie nette, états rapides et export/partage instantané.",
+          "done": false
+        },
+        {
+          "id": "d2-1",
+          "day": 2,
+          "title": "Paywall Souple & Abonnement Stripe (19 € / 39 €)",
+          "detail": "1 essai gratuit immédiat puis déblocage illimité par abonnement mensuel ou annuel Apple Pay / Carte.",
+          "done": false
+        },
+        {
+          "id": "d2-2",
+          "day": 2,
+          "title": "Landing Page alignée sur le Hook TikTok",
+          "detail": "Titre identique à l’accroche vidéo + démonstration interactive intégrée en haut de page.",
+          "done": false
+        },
+        {
+          "id": "d2-3",
+          "day": 2,
+          "title": "Mise en ligne & Publication des 3 premières vidéos",
+          "detail": "Déployer sur domaine propre et tourner les 3 formats courts préparés dans ce dossier.",
+          "done": false
+        }
+      ],
+      "masterPrompt": "Tu es un architecte produit mobile-first. Construis \"ClipFiche\", une Web App PWA rapide qui convertit n'importe quel lien ou transcript vidéo (TikTok, Instagram Reels, YouTube Shorts) en fiche structurée interactive classée automatiquement.\n\n1. DESIGN :\n- Mobile-first épuré, esthétique carnet éditorial moderne (pierre chaude, encre sombre, zéro style IA générique).\n\n2. FONCTIONNALITÉS COMPLÈTES :\n- Barre d'import universelle (lien vidéo, texte ou note vocale) avec détection automatique de la catégorie : Cuisine/Recette, Séance Sport, Adresses/Voyage, Business/Outil.\n- Mode Recette : ingrédients avec multiplicateur de portions + conversion automatique en liste de courses cochable + estimation calories/macros.\n- Mode Sport : exercices, séries, temps de repos + minuteur intégré.\n- Mode Business/Outils : résumé en 3 points, liens détectés et plan d'action.\n- Bibliothèque personnelle avec recherche instantanée, dossiers intelligents et freemium (5 fiches offertes puis abonnement annuel/mensuel).",
+      "sourceLabel": "Tendance Consumer Mobile 2026",
+      "sourceUrl": "https://news.ycombinator.com/show",
+      "detectedAt": "2026-11-25T21:51:40.715Z",
+      "saved": false
+    },
+    {
+      "id": "live-1795643501289-0",
+      "title": "Adaptation FR — Data center, power, land, fiber and capacity",
+      "category": "Opportunité Web Détectée",
+      "score": 85,
+      "status": "ready_for_review",
+      "approvedAt": null,
+      "provenBenchmark": "Traction validée en direct sur Show HN (1 signaux positifs)",
+      "mrrPotential": "2 500 € – 7 500 € / mois",
+      "pricing": "29 € / mois",
+      "problem": "Les utilisateurs US adoptent rapidement « Data center, power, land, fiber and capacity », alors que les indépendants et créateurs français n'ont toujours pas d'équivalent simple dans leur langue.",
+      "solution": "Lancer en 48h une version française épurée centrée sur la fonctionnalité numéro 1 qui résout 90 % du besoin, distribuée en vidéo courte.",
+      "whyItWorks": "Zéro risque d'inventer un besoin inexistant : la demande est déjà prouvée côté anglophone aujourd'hui.",
+      "tiktokScripts": [
+        {
+          "angle": "Démonstration écran 12s sans blabla",
+          "script": "0-3s : « Cet outil vient de sortir aux US cette semaine, j’ai codé la version française en 48h ». 3-12s : Montrer le problème résolu en 1 clic à l'écran."
+        },
+        {
+          "angle": "Build in public depuis la chambre",
+          "script": "« Jour 1/2 : Mon radar a repéré ce micro-SaaS ce matin, voici comment je le construis et le lance d'ici après-demain soir. »"
+        }
+      ],
+      "sprintTasks": [
+        {
+          "id": "d1-1",
+          "day": 1,
+          "title": "Architecture, Base de données & Authentification",
+          "detail": "Créer le squelette full-stack de \"Adaptation FR — Data center, power, land, fiber and capacity\", schéma utilisateurs/projets et connexion Google en 1 clic.",
+          "done": false
+        },
+        {
+          "id": "d1-2",
+          "day": 1,
+          "title": "Action Cœur (\"Effet Magique\" en moins de 15 secondes)",
+          "detail": "Coder le flux principal sans friction pour que le visiteur obtienne un premier résultat bluffant dès la première minute.",
+          "done": false
+        },
+        {
+          "id": "d1-3",
+          "day": 1,
+          "title": "Interface Sobre & Mobile-First (Zéro Slop IA)",
+          "detail": "Polir l’écran unique d’exécution avec typographie nette, états rapides et export/partage instantané.",
+          "done": false
+        },
+        {
+          "id": "d2-1",
+          "day": 2,
+          "title": "Paywall Souple & Abonnement Stripe (19 € / 39 €)",
+          "detail": "1 essai gratuit immédiat puis déblocage illimité par abonnement mensuel ou annuel Apple Pay / Carte.",
+          "done": false
+        },
+        {
+          "id": "d2-2",
+          "day": 2,
+          "title": "Landing Page alignée sur le Hook TikTok",
+          "detail": "Titre identique à l’accroche vidéo + démonstration interactive intégrée en haut de page.",
+          "done": false
+        },
+        {
+          "id": "d2-3",
+          "day": 2,
+          "title": "Mise en ligne & Publication des 3 premières vidéos",
+          "detail": "Déployer sur domaine propre et tourner les 3 formats courts préparés dans ce dossier.",
+          "done": false
+        }
+      ],
+      "masterPrompt": "Tu es un architecte SaaS full-stack senior. Construis le MVP complet, prêt à encaisser en 48h, inspiré du signal validé \"Data center, power, land, fiber and capacity\" (https://dchub.cloud/connect), adapté au marché francophone.\n\n1. DIRECTION VISUELLE (ZÉRO SLOP IA) :\n- Esthétique matérielle sobre (ardoise mate #14171C, pierre chaude #ECE8E0, typographie suisse nette, aucun emoji ni bouton fluorescent).\n- Écran principal centré sur l'action cœur délivrant la valeur en moins de 15 secondes sans tutoriel complexe.\n\n2. ARCHITECTURE TECHNIQUE COMPLÈTE (SPRINT 48H) :\n- Frontend React + TypeScript ultra-réactif (mobile & desktop) + Backend Node/REST avec persistance locale/SQLite.\n- Onboarding sans friction : l'utilisateur teste gratuitement 1 fois l'outil avant de voir le Paywall d'abonnement Stripe (29€/mois ou 190€/an).\n- Landing page intégrée orientée conversion directe depuis un lien en bio TikTok / Reels.\n- Export propre des résultats (PDF / Lien partageable / CSV) et historique utilisateur.\n\n3. QUALITÉ & VÉRIFICATION :\n- Code modulaire complet, aucun bouton factice, compilation TypeScript et linter à 0 erreur.",
+      "sourceLabel": "Show HN (1 pts)",
+      "sourceUrl": "https://dchub.cloud/connect",
+      "detectedAt": "2026-11-25T21:51:41.289Z",
+      "saved": false
+    },
+    {
+      "id": "live-1795643501289-1",
+      "title": "Adaptation FR — Codeword",
+      "category": "Opportunité Web Détectée",
+      "score": 85,
+      "status": "ready_for_review",
+      "approvedAt": null,
+      "provenBenchmark": "Traction validée en direct sur Show HN (1 signaux positifs)",
+      "mrrPotential": "2 500 € – 7 500 € / mois",
+      "pricing": "29 € / mois",
+      "problem": "Les utilisateurs US adoptent rapidement « Codeword », alors que les indépendants et créateurs français n'ont toujours pas d'équivalent simple dans leur langue.",
+      "solution": "Lancer en 48h une version française épurée centrée sur la fonctionnalité numéro 1 qui résout 90 % du besoin, distribuée en vidéo courte.",
+      "whyItWorks": "Zéro risque d'inventer un besoin inexistant : la demande est déjà prouvée côté anglophone aujourd'hui.",
+      "tiktokScripts": [
+        {
+          "angle": "Démonstration écran 12s sans blabla",
+          "script": "0-3s : « Cet outil vient de sortir aux US cette semaine, j’ai codé la version française en 48h ». 3-12s : Montrer le problème résolu en 1 clic à l'écran."
+        },
+        {
+          "angle": "Build in public depuis la chambre",
+          "script": "« Jour 1/2 : Mon radar a repéré ce micro-SaaS ce matin, voici comment je le construis et le lance d'ici après-demain soir. »"
+        }
+      ],
+      "sprintTasks": [
+        {
+          "id": "d1-1",
+          "day": 1,
+          "title": "Architecture, Base de données & Authentification",
+          "detail": "Créer le squelette full-stack de \"Adaptation FR — Codeword\", schéma utilisateurs/projets et connexion Google en 1 clic.",
+          "done": false
+        },
+        {
+          "id": "d1-2",
+          "day": 1,
+          "title": "Action Cœur (\"Effet Magique\" en moins de 15 secondes)",
+          "detail": "Coder le flux principal sans friction pour que le visiteur obtienne un premier résultat bluffant dès la première minute.",
+          "done": false
+        },
+        {
+          "id": "d1-3",
+          "day": 1,
+          "title": "Interface Sobre & Mobile-First (Zéro Slop IA)",
+          "detail": "Polir l’écran unique d’exécution avec typographie nette, états rapides et export/partage instantané.",
+          "done": false
+        },
+        {
+          "id": "d2-1",
+          "day": 2,
+          "title": "Paywall Souple & Abonnement Stripe (19 € / 39 €)",
+          "detail": "1 essai gratuit immédiat puis déblocage illimité par abonnement mensuel ou annuel Apple Pay / Carte.",
+          "done": false
+        },
+        {
+          "id": "d2-2",
+          "day": 2,
+          "title": "Landing Page alignée sur le Hook TikTok",
+          "detail": "Titre identique à l’accroche vidéo + démonstration interactive intégrée en haut de page.",
+          "done": false
+        },
+        {
+          "id": "d2-3",
+          "day": 2,
+          "title": "Mise en ligne & Publication des 3 premières vidéos",
+          "detail": "Déployer sur domaine propre et tourner les 3 formats courts préparés dans ce dossier.",
+          "done": false
+        }
+      ],
+      "masterPrompt": "Tu es un architecte SaaS full-stack senior. Construis le MVP complet, prêt à encaisser en 48h, inspiré du signal validé \"Codeword\" (https://dawnofthe.dad/codeword), adapté au marché francophone.\n\n1. DIRECTION VISUELLE (ZÉRO SLOP IA) :\n- Esthétique matérielle sobre (ardoise mate #14171C, pierre chaude #ECE8E0, typographie suisse nette, aucun emoji ni bouton fluorescent).\n- Écran principal centré sur l'action cœur délivrant la valeur en moins de 15 secondes sans tutoriel complexe.\n\n2. ARCHITECTURE TECHNIQUE COMPLÈTE (SPRINT 48H) :\n- Frontend React + TypeScript ultra-réactif (mobile & desktop) + Backend Node/REST avec persistance locale/SQLite.\n- Onboarding sans friction : l'utilisateur teste gratuitement 1 fois l'outil avant de voir le Paywall d'abonnement Stripe (29€/mois ou 190€/an).\n- Landing page intégrée orientée conversion directe depuis un lien en bio TikTok / Reels.\n- Export propre des résultats (PDF / Lien partageable / CSV) et historique utilisateur.\n\n3. QUALITÉ & VÉRIFICATION :\n- Code modulaire complet, aucun bouton factice, compilation TypeScript et linter à 0 erreur.",
+      "sourceLabel": "Show HN (1 pts)",
+      "sourceUrl": "https://dawnofthe.dad/codeword",
+      "detectedAt": "2026-11-25T21:51:41.289Z",
+      "saved": false
+    }
+  ],
+  "rawSignals": [
+    {
+      "source": "Show HN",
+      "title": "Data center, power, land, fiber and capacity",
+      "url": "https://dchub.cloud/connect",
+      "points": 1,
+      "createdAt": "2026-11-25T21:03:58Z"
+    },
+    {
+      "source": "Show HN",
+      "title": "Codeword",
+      "url": "https://dawnofthe.dad/codeword",
+      "points": 1,
+      "createdAt": "2026-11-25T20:56:43Z"
+    },
+    {
+      "source": "Show HN",
+      "title": "Anniversary Calculator",
+      "url": "https://www.yourdatingassistant.com/anniversary-calculator",
+      "points": 3,
+      "createdAt": "2026-11-25T20:43:25Z"
+    },
+    {
+      "source": "Show HN",
+      "title": "<include-content> – Lazy loading with no app JavaScript",
+      "url": "https://nucleus.excom.dev/packages/include-content",
+      "points": 2,
+      "createdAt": "2026-11-25T20:41:17Z"
+    },
+    {
+      "source": "Show HN",
+      "title": "Openfal, local image and video generation with a fal-style API",
+      "url": "https://openfal.org",
+      "points": 4,
+      "createdAt": "2026-11-25T20:40:52Z"
+    }
+  ],
+  "roomDevices": [
+    {
+      "id": "lan-fc-3f-fc-e1-e1-b7",
+      "name": "Box Fibre / Routeur Wi-Fi",
+      "ip": "192.168.0.1",
+      "mac": "fc-3f-fc-e1-e1-b7",
+      "vendor": "Box Fibre / Routeur Wi-Fi",
+      "category": "network",
+      "protocol": "lan_discovered",
+      "online": true,
+      "powerOn": true,
+      "brightness": 80
+    },
+    {
+      "id": "lan-1e-c2-ce-08-4d-ae",
+      "name": "Appareil Wi-Fi (192.168.0.83)",
+      "ip": "192.168.0.83",
+      "mac": "1e-c2-ce-08-4d-ae",
+      "vendor": "Appareil Réseau Chambre",
+      "category": "screen",
+      "protocol": "lan_discovered",
+      "online": true,
+      "powerOn": true,
+      "brightness": 80
+    },
+    {
+      "id": "lan-44-07-0b-7c-89-15",
+      "name": "Google / Nest / Cast",
+      "ip": "192.168.0.211",
+      "mac": "44-07-0b-7c-89-15",
+      "vendor": "Google / Nest / Cast",
+      "category": "speaker",
+      "protocol": "lan_discovered",
+      "online": true,
+      "powerOn": true,
+      "brightness": 80
+    }
+  ],
+  "homeAssistant": {
+    "baseUrl": "",
+    "token": ""
+  },
+  "lastScanAt": "2026-11-25T21:51:41.289Z",
+  "scanCount": 1,
+  "roomNotes": [
+    {
+      "id": "n-1",
+      "text": "Poser le vieil iPad en mode Kiosque sur le bureau",
+      "done": false
+    },
+    {
+      "id": "n-2",
+      "text": "Recevoir la Fitbit Air vendredi",
+      "done": false
+    },
+    {
+      "id": "n-3",
+      "text": "Approuver 1 dossier SaaS pour lancer le Sprint 48h",
+      "done": false
+    }
+  ],
+  "activeScene": "deep_work"
+}
