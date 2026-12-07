@@ -1010,6 +1010,76 @@
       "saved": false
     },
     {
+      "id": "live-1796675511373-1",
+      "title": "Opportunité Web — Word of Model, a review site for agents",
+      "category": "Détection Live Web",
+      "score": 83,
+      "status": "ready_for_review",
+      "approvedAt": null,
+      "provenBenchmark": "Signal actif sur Show HN (3 interactions)",
+      "mrrPotential": "2 500 € – 7 500 € / mois",
+      "priceEur": 29,
+      "pricing": "29 € / mois",
+      "problem": "Ce besoin émerge aujourd'hui côté anglophone (« Word of Model, a review site for agents »), sans équivalent francophone simple.",
+      "solution": "Construire en 48h un micro-outil focalisé sur la fonctionnalité principale et distribué via TikTok organique.",
+      "whyItWorks": "Demande prouvée en temps réel sans budget publicitaire.",
+      "tiktokScripts": [
+        {
+          "angle": "Démonstration écran 12s",
+          "script": "0-3s : « Cet outil vient de sortir aux US, j'ai codé la version française en 48h ». 3-12s : Résolution du problème en direct à l'écran."
+        }
+      ],
+      "sprintTasks": [
+        {
+          "id": "d1-1",
+          "day": 1,
+          "title": "Architecture, Schéma de données & Auth rapide",
+          "detail": "Initialiser le projet full-stack \"Opportunité Web — Word of Model, a review site for agents\", tables SQLite/Postgres et connexion Google en 1 clic.",
+          "done": false
+        },
+        {
+          "id": "d1-2",
+          "day": 1,
+          "title": "Action Cœur (\"Résultat en moins de 15 secondes\")",
+          "detail": "Implémenter le moteur principal sans friction pour démontrer la valeur immédiatement en vidéo.",
+          "done": false
+        },
+        {
+          "id": "d1-3",
+          "day": 1,
+          "title": "Interface Matérielle Sobre & Export Propre",
+          "detail": "Écran principal ultra-lisible sur mobile et PC, export PDF/lien et gestion des erreurs.",
+          "done": false
+        },
+        {
+          "id": "d2-1",
+          "day": 2,
+          "title": "Paywall Souple & Abonnement Stripe",
+          "detail": "1 essai gratuit immédiat puis déblocage par abonnement mensuel ou annuel avec Apple Pay.",
+          "done": false
+        },
+        {
+          "id": "d2-2",
+          "day": 2,
+          "title": "Landing Page alignée sur le Hook TikTok",
+          "detail": "Promesse directe en haut de page + démo interactive en direct sans créer de compte.",
+          "done": false
+        },
+        {
+          "id": "d2-3",
+          "day": 2,
+          "title": "Mise en ligne & Tournage des 3 vidéos courtes",
+          "detail": "Déployer en production et filmer les 3 scripts TikTok/Reels inclus dans le dossier.",
+          "done": false
+        }
+      ],
+      "masterPrompt": "Tu es un architecte SaaS full-stack senior. Construis le MVP complet prêt pour la production en 48h inspiré du signal validé \"Word of Model, a review site for agents\" (https://word-of-model.com/), adapté au marché francophone.\n\n1. DESIGN MATÉRIEL SOBRE (ZÉRO SLOP IA) :\n- Palette ardoise mate (#111317) / pierre chaude (#EBE7DF), typographie nette, aucun emoji ni bouton criard.\n- Interface centrée sur UNE action principale délivrant un résultat concret en moins de 15 secondes dès l'arrivée.\n\n2. ARCHITECTURE TECHNIQUE COMPLÈTE (SPRINT 48H) :\n- Frontend React + TypeScript + Backend Node/REST avec persistance locale/SQLite.\n- Essai immédiat sans carte bancaire (1 utilisation offerte) suivi d'un Paywall Stripe clair à 29€/mois.\n- Export propre des livrables (PDF / Lien partageable / CSV) et historique client.\n- Landing page haute conversion alignée sur l'accroche vidéo TikTok.\n\n3. QUALITÉ :\n- Zéro bouton factice, 0 erreur TypeScript et 0 warning au lint.",
+      "sourceLabel": "Show HN (3 pts)",
+      "sourceUrl": "https://word-of-model.com/",
+      "detectedAt": "2026-12-07T20:31:51.373Z",
+      "saved": false
+    },
+    {
       "id": "live-1796498075289-1",
       "title": "Opportunité Web — Ibex a C++ engine for Polars and standalone DSL",
       "category": "Détection Live Web",
@@ -1218,113 +1288,43 @@
       "sourceUrl": "https://enduser.fun/",
       "detectedAt": "2026-11-28T22:35:52.279Z",
       "saved": false
-    },
-    {
-      "id": "live-1795724304494-1",
-      "title": "Opportunité Web — Pocket Garden – 150 plus web games in a virtual console",
-      "category": "Détection Live Web",
-      "score": 83,
-      "status": "ready_for_review",
-      "approvedAt": null,
-      "provenBenchmark": "Signal actif sur Show HN (3 interactions)",
-      "mrrPotential": "2 500 € – 7 500 € / mois",
-      "priceEur": 29,
-      "pricing": "29 € / mois",
-      "problem": "Ce besoin émerge aujourd'hui côté anglophone (« Pocket Garden – 150 plus web games in a virtual console »), sans équivalent francophone simple.",
-      "solution": "Construire en 48h un micro-outil focalisé sur la fonctionnalité principale et distribué via TikTok organique.",
-      "whyItWorks": "Demande prouvée en temps réel sans budget publicitaire.",
-      "tiktokScripts": [
-        {
-          "angle": "Démonstration écran 12s",
-          "script": "0-3s : « Cet outil vient de sortir aux US, j'ai codé la version française en 48h ». 3-12s : Résolution du problème en direct à l'écran."
-        }
-      ],
-      "sprintTasks": [
-        {
-          "id": "d1-1",
-          "day": 1,
-          "title": "Architecture, Schéma de données & Auth rapide",
-          "detail": "Initialiser le projet full-stack \"Opportunité Web — Pocket Garden – 150 plus web games in a virtual console\", tables SQLite/Postgres et connexion Google en 1 clic.",
-          "done": false
-        },
-        {
-          "id": "d1-2",
-          "day": 1,
-          "title": "Action Cœur (\"Résultat en moins de 15 secondes\")",
-          "detail": "Implémenter le moteur principal sans friction pour démontrer la valeur immédiatement en vidéo.",
-          "done": false
-        },
-        {
-          "id": "d1-3",
-          "day": 1,
-          "title": "Interface Matérielle Sobre & Export Propre",
-          "detail": "Écran principal ultra-lisible sur mobile et PC, export PDF/lien et gestion des erreurs.",
-          "done": false
-        },
-        {
-          "id": "d2-1",
-          "day": 2,
-          "title": "Paywall Souple & Abonnement Stripe",
-          "detail": "1 essai gratuit immédiat puis déblocage par abonnement mensuel ou annuel avec Apple Pay.",
-          "done": false
-        },
-        {
-          "id": "d2-2",
-          "day": 2,
-          "title": "Landing Page alignée sur le Hook TikTok",
-          "detail": "Promesse directe en haut de page + démo interactive en direct sans créer de compte.",
-          "done": false
-        },
-        {
-          "id": "d2-3",
-          "day": 2,
-          "title": "Mise en ligne & Tournage des 3 vidéos courtes",
-          "detail": "Déployer en production et filmer les 3 scripts TikTok/Reels inclus dans le dossier.",
-          "done": false
-        }
-      ],
-      "masterPrompt": "Tu es un architecte SaaS full-stack senior. Construis le MVP complet prêt pour la production en 48h inspiré du signal validé \"Pocket Garden – 150 plus web games in a virtual console\" (https://triptych.github.io/web-games-andrew/console/), adapté au marché francophone.\n\n1. DESIGN MATÉRIEL SOBRE (ZÉRO SLOP IA) :\n- Palette ardoise mate (#111317) / pierre chaude (#EBE7DF), typographie nette, aucun emoji ni bouton criard.\n- Interface centrée sur UNE action principale délivrant un résultat concret en moins de 15 secondes dès l'arrivée.\n\n2. ARCHITECTURE TECHNIQUE COMPLÈTE (SPRINT 48H) :\n- Frontend React + TypeScript + Backend Node/REST avec persistance locale/SQLite.\n- Essai immédiat sans carte bancaire (1 utilisation offerte) suivi d'un Paywall Stripe clair à 29€/mois.\n- Export propre des livrables (PDF / Lien partageable / CSV) et historique client.\n- Landing page haute conversion alignée sur l'accroche vidéo TikTok.\n\n3. QUALITÉ :\n- Zéro bouton factice, 0 erreur TypeScript et 0 warning au lint.",
-      "sourceLabel": "Show HN (3 pts)",
-      "sourceUrl": "https://triptych.github.io/web-games-andrew/console/",
-      "detectedAt": "2026-11-26T20:18:24.494Z",
-      "saved": false
     }
   ],
   "rawSignals": [
     {
       "source": "Show HN",
-      "title": "Podwire – help local agents connect Colab/pod easier with E2EE",
-      "url": "https://github.com/chaosprint/podwire",
+      "title": "JXScript – fork of QuickJS reaches 99.996% on Test262",
+      "url": "https://github.com/jaxcore/jxscript",
+      "points": 1,
+      "createdAt": "2026-12-07T20:39:07Z"
+    },
+    {
+      "source": "Show HN",
+      "title": "How to Master Sales in the Shortest Time?",
+      "url": "https://www.therawlogs.com/how-to-master-sales-in-the-shortest-time/",
       "points": 2,
-      "createdAt": "2026-12-07T19:49:57Z"
+      "createdAt": "2026-12-07T20:27:47Z"
     },
     {
       "source": "Show HN",
-      "title": "Hearth, an open-source browser and device farm for Kubernetes",
-      "url": "https://github.com/test-zeus-ai/testzeus-hearth",
+      "title": "Pay-per-call B2B/dev APIs over HTTP 402 (x402), $0.001–$0.005/call",
+      "url": "https://radarbg.com/x402",
       "points": 1,
-      "createdAt": "2026-12-07T19:45:11Z"
+      "createdAt": "2026-12-07T20:25:11Z"
     },
     {
       "source": "Show HN",
-      "title": "Maqam Pulse – 801 KB zero-crate Rust Win11 widget and WASAPI spectrum",
-      "url": "https://github.com/csa7mdm/maqam-pulse",
+      "title": "Spark to Wheels – Interactive 3D lessons that teach how a car works",
+      "url": "https://sparktowheels.com",
       "points": 1,
-      "createdAt": "2026-12-07T19:41:28Z"
+      "createdAt": "2026-12-07T20:19:21Z"
     },
     {
       "source": "Show HN",
-      "title": "Open dataset of every public Tesla Megacharger in the US",
-      "url": "https://huggingface.co/datasets/winsparking/tesla-megachargers-us",
-      "points": 1,
-      "createdAt": "2026-12-07T19:29:40Z"
-    },
-    {
-      "source": "Show HN",
-      "title": "Whois Client with RDAP Support",
-      "url": "https://github.com/rmoriz/whois",
-      "points": 2,
-      "createdAt": "2026-12-07T19:16:12Z"
+      "title": "Word of Model, a review site for agents",
+      "url": "https://word-of-model.com/",
+      "points": 3,
+      "createdAt": "2026-12-07T20:15:43Z"
     }
   ],
   "roomDevices": [
@@ -1407,6 +1407,24 @@
     }
   ],
   "agentLogs": [
+    {
+      "id": "log-1796676219469-xj8g",
+      "timestamp": "2026-12-07T20:43:39.469Z",
+      "category": "radar",
+      "message": "Cycle de veille #156 terminé : 5 signaux web analysés."
+    },
+    {
+      "id": "log-1796676185333-ln00",
+      "timestamp": "2026-12-07T20:43:05.333Z",
+      "category": "room",
+      "message": "Scan écosystème terminé (4 équipements réseau, 1 Google Home Cast actif)."
+    },
+    {
+      "id": "log-1796675511373-kwz6",
+      "timestamp": "2026-12-07T20:31:51.373Z",
+      "category": "radar",
+      "message": "Cycle de veille #155 terminé : 5 signaux web analysés."
+    },
     {
       "id": "log-1796674985286-zvjh",
       "timestamp": "2026-12-07T20:23:05.286Z",
@@ -1628,32 +1646,14 @@
       "timestamp": "2026-12-05T17:34:51.198Z",
       "category": "room",
       "message": "Voix IA (3312 ms) : « Bonjour Gheda, je suis prêt si tu as besoin de quelque chose, sinon continue bien ta chans »"
-    },
-    {
-      "id": "log-1796492077536-mqme",
-      "timestamp": "2026-12-05T17:34:37.536Z",
-      "category": "room",
-      "message": "Scan écosystème terminé (4 équipements réseau, 1 Google Home Cast actif)."
-    },
-    {
-      "id": "log-1796492075134-fug6",
-      "timestamp": "2026-12-05T17:34:35.134Z",
-      "category": "radar",
-      "message": "Cycle de veille #140 terminé : 5 signaux web analysés."
-    },
-    {
-      "id": "log-1796490877465-m1do",
-      "timestamp": "2026-12-05T17:14:37.465Z",
-      "category": "room",
-      "message": "Scan écosystème terminé (3 équipements réseau, 1 Google Home Cast actif)."
     }
   ],
   "homeAssistant": {
     "baseUrl": "",
     "token": ""
   },
-  "lastScanAt": "2026-12-07T20:10:39.840Z",
-  "scanCount": 154,
+  "lastScanAt": "2026-12-07T20:43:39.469Z",
+  "scanCount": 156,
   "roomNotes": [
     {
       "id": "n-1",
