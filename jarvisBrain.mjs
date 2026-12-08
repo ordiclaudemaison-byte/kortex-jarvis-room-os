@@ -311,7 +311,7 @@ Tâches chambre en cours :
 ${openTasks || '(aucune)'}`;
   }
 
-  async thinkFromAudio({ apiKey, wavBase64, requireWakeWord, ctx, executeTool }) {
+  async thinkFromAudio({ apiKey, wavBase64, mimeType, requireWakeWord, ctx, executeTool }) {
     const client = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } });
     const baseSystem = this.buildSystemInstruction(ctx);
     const audioGateInstruction = requireWakeWord
@@ -356,7 +356,7 @@ ${openTasks || '(aucune)'}`;
     };
 
     // IMPORTANT: Never attach previous_interaction_id on wake-word check so Gemini never hallucinates a continuation!
-    const audioInput = [{ type: 'audio', data: wavBase64, mime_type: 'audio/wav' }];
+    const audioInput = [{ type: 'audio', data: wavBase64, mime_type: mimeType || 'audio/wav' }];
     let interaction = await sendInteraction(audioInput, requireWakeWord ? undefined : this.previousInteractionId);
 
     const firstRaw = (interaction.output_text || '').trim();

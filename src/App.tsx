@@ -353,7 +353,9 @@ export function App() {
 
   function speakOutLoud(text: string) {
     setAssistantReply(text);
-    if (store.jarvisSpeakOnGoogleHome) return; // Spoken directly on bedroom Google Home
+    // Ne coupe la voix locale que si le Nest est vraiment joignable, sinon plus jamais de silence total.
+    const nestOnline = (store.castSpeakers || []).some((d) => d.online);
+    if (store.jarvisSpeakOnGoogleHome && nestOnline) return; // Déjà dit directement sur le Google Nest
     ttsAudioRef.current?.pause();
     window.speechSynthesis?.cancel();
     void fetch('/api/jarvis/tts', {
@@ -434,7 +436,7 @@ export function App() {
     return btoa(binary);
   }
 
-  async function transcribeAndExecute(blob: Blob, mimeType: string, wakeWordMode: boolean) {
+  async function transcribeAndExecute(blob: Blob, mimeType: string) {
     setJarvisThinking(true);
     syncJarvisLivePhase({ phase: 'thinking', transcript: 'Transcription...' });
     try {
@@ -445,22 +447,31 @@ export function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ audioBase64: base64, mimeType, geminiApiKey: geminiKey }),
       });
-      const data = (await res.json()) as { text: string };
-      const text = (data.text || '').trim();
-      if (!text) {
-        setJarvisThinking(false);
+      // Transcription + réflexion + outils en 1 seul appel Gemini (évite un aller-retour réseau de plus)
+      const data = (await res.json()) as {
+        ignored?: boolean;
+        reply?: string;
+        clientEffect?: AssistantActionResponse['clientEffect'];
+      };
+      if (data.ignored || !data.reply) {
         syncJarvisLivePhase({ phase: 'idle' });
         setAssistantReply('Rien entendu, réessaie.');
         return;
       }
       soundEngine.playJarvisChime('confirm');
-      const cleaned = wakeWordMode
-        ? text.replace(/^.*?\b(jarvis|jarvice|gervis|jarvisse|kortex|cortex)\b\s*[,:!?.-]?\s*/i, '').trim() || text
-        : text;
-      void executeAssistantOrder(cleaned);
+      if (data.clientEffect?.view) setView(data.clientEffect.view);
+      if (data.clientEffect?.sound) {
+        setSoundMode(data.clientEffect.sound);
+        soundEngine.setMode(data.clientEffect.sound);
+      }
+      if (data.clientEffect?.kioskMode) {
+        void kioskWakeLock.setEnabled(true).then(setKeepAwake);
+      }
+      speakOutLoud(data.reply);
     } catch {
-      setJarvisThinking(false);
       setAssistantReply('Transcription impossible, réessaie.');
+    } finally {
+      setJarvisThinking(false);
     }
   }
 
@@ -474,12 +485,53 @@ export function App() {
       rec.ondataavailable = (e) => {
         if (e.data.size > 0) recordedChunksRef.current.push(e.data);
       };
+
+      // Auto-stop ~1.2s après la fin de la phrase (clic manuel toujours possible en plus).
+      const AudioCtxCtor =
+        window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      let audioCtx: AudioContext | null = null;
+      let silenceTimer: number | null = null;
+      if (AudioCtxCtor) {
+        audioCtx = new AudioCtxCtor();
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+        const levelData = new Uint8Array(analyser.frequencyBinCount);
+        let hasSpoken = false;
+        const checkLevel = () => {
+          if (rec.state !== 'recording') return;
+          analyser.getByteTimeDomainData(levelData);
+          let sumSq = 0;
+          for (let i = 0; i < levelData.length; i++) {
+            const v = (levelData[i] - 128) / 128;
+            sumSq += v * v;
+          }
+          const rms = Math.sqrt(sumSq / levelData.length);
+          if (rms > 0.02) {
+            hasSpoken = true;
+            if (silenceTimer !== null) {
+              window.clearTimeout(silenceTimer);
+              silenceTimer = null;
+            }
+          } else if (hasSpoken && silenceTimer === null) {
+            silenceTimer = window.setTimeout(() => {
+              if (rec.state === 'recording') rec.stop();
+            }, 1200);
+          }
+          window.setTimeout(checkLevel, 100);
+        };
+        checkLevel();
+      }
+
       rec.onstop = () => {
+        if (silenceTimer !== null) window.clearTimeout(silenceTimer);
+        void audioCtx?.close();
         stream.getTracks().forEach((t) => t.stop());
         setListening(false);
         mediaRecorderRef.current = null;
         const blob = new Blob(recordedChunksRef.current, { type: rec.mimeType || mimeType || 'audio/webm' });
-        void transcribeAndExecute(blob, rec.mimeType || mimeType || 'audio/webm', wakeWordMode);
+        void transcribeAndExecute(blob, rec.mimeType || mimeType || 'audio/webm');
       };
       mediaRecorderRef.current = rec;
       rec.start();
@@ -487,9 +539,7 @@ export function App() {
       setJarvisWakeMode(wakeWordMode);
       soundEngine.playJarvisChime('wake');
       syncJarvisLivePhase({ phase: 'listening', transcript: 'Parle maintenant...' });
-      setAssistantReply(
-        wakeWordMode ? 'Jarvis t’écoute : parle, puis reclique pour envoyer.' : 'Enregistrement... reclique pour envoyer.'
-      );
+      setAssistantReply(wakeWordMode ? 'Jarvis t’écoute : parle.' : 'Enregistrement... (clic pour arrêter)');
       window.setTimeout(() => {
         if (mediaRecorderRef.current === rec && rec.state === 'recording') rec.stop();
       }, 12000);

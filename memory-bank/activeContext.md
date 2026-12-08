@@ -33,7 +33,17 @@ Dernière session : micro PC désactivé définitivement, voix directe iPad via 
 - Prompt système `jarvisBrain.mjs` déjà bon pour les questions générales courtes (1-3 phrases, pas de tool call inutile) — vérifié, aucun changement nécessaire.
 - `npm run build` 0 erreur, `oxlint` 0 warning, `node --check` OK sur les 6 `.mjs`. Watchdog local redémarré 2 fois (1er test calculatrice avait échoué — bug du premier essai de passage d'arguments PowerShell via `$args[0]`, corrigé avec des variables d'environnement, retesté OK).
 
+## Fait (2026-12-08 tard, Chrome forcé + latence vocale + anti-silence Nest)
+- **`KORTEX_SITE_TOKEN` ajouté en local par Gheda** : relais SSE confirmé reconnecté (plus de 401 en boucle).
+- **Chrome forcé pour tous les sites** : `resolveChromePath()` dans `server.mjs` cherche `Program Files\Google\Chrome\Application\chrome.exe` (confirmé présent sur ce PC) puis `(x86)` puis LocalAppData puis fallback `chrome` (PATH). `open_site` et `open_app(chrome)` utilisent ce chemin au lieu de `Start-Process <url>` (qui ouvrait Edge, le gestionnaire de protocole par défaut). **Testé réellement** : "ouvre Twitch" → fenêtre confirmée `Twitch - Google Chrome` (aucune fenêtre Edge).
+- **Latence vocale réduite** : la chaîne était transcribe → assistant/command → tts (3 aller-retours réseau + modèle). Fusionné transcribe+réflexion+outils en **1 seul appel Gemini** : `/api/jarvis/transcribe` appelle maintenant directement `jarvisBrain.thinkFromAudio` (même moteur single-pass que l'ancien micro PC, ~moitié moins de latence par design) au lieu de faire une transcription texte puis un second appel `/api/assistant/command`. `thinkFromAudio` accepte maintenant un `mimeType` (au lieu de forcer `audio/wav`, important car le navigateur envoie `audio/webm` ou `audio/mp4`). Côté client, `src/App.tsx::transcribeAndExecute` traite directement `{reply, clientEffect}` sans second fetch.
+  - Détection de silence ajoutée dans `startDirectRecording` (`AudioContext`/`AnalyserNode`, seuil RMS 0.02, auto-stop ~1,2s après la fin de la phrase) — le clic manuel reste possible, le plafond dur 12s reste en secours.
+  - Modèle lent sans timeout corrigé dans le fallback conversation générale de `handleAssistantCommand` (`gemini-3.8-flash` sans garde-fou → `gemini-3.5-flash-lite` + timeout 4,5s).
+- **Plus de silence total** : `speakOutLoud` dans `src/App.tsx` ne coupe plus la voix locale que si `store.castSpeakers` contient réellement un appareil `online:true` — sinon (Nest éteint/injoignable) la voix locale (TTS neuronal ou fallback navigateur) prend toujours le relais.
+- **Nest revérifié** : `castBridge.devices` = `Chambre de Gheda` (192.168.0.211) `online:true`, `speakOnGoogleHome` actif, test audio réel « Test Jarvis, Google Nest opérationnel » envoyé avec succès (log + mp3 généré confirmés).
+- `npm run build` 0 erreur, `oxlint` 0 warning, `node --check` OK, Watchdog redémarré et retesté (calculatrice, YouTube, Twitch tous vérifiés en conditions réelles).
+
 ## Prochaine étape suggérée
-1. **Important** : ajouter `KORTEX_SITE_TOKEN=<même valeur que sur Render>` dans le `.env` local pour que le relais SSE (voix Smart Home + futur `pc_command` relayé) refonctionne — actuellement toujours en 401 en boucle dans les logs.
-2. Tester sur Render avec le mot de passe : `https://kortex-jarvis-studio.onrender.com/?key=...`, essayer micro + "ouvre Twitch" + "verrouille le PC".
-3. Tester sur l'iPad : ouvrir la racine `/` (pas `/ipad`) dans Safari, autoriser le micro, cliquer "Ordre Direct" ou "Dis Jarvis", parler, re-cliquer pour envoyer.
+1. Tester sur Render avec le mot de passe : `https://kortex-jarvis-studio.onrender.com/?key=...`, essayer micro (silence auto-stop) + "ouvre Twitch" + "verrouille le PC".
+2. Tester sur l'iPad : ouvrir la racine `/` (pas `/ipad`) dans Safari, autoriser le micro, parler puis arrêter simplement de parler (plus besoin de re-cliquer).
+3. Si la latence reste perçue comme trop haute en usage réel (réseau mobile iPad notamment), le prochain levier serait le streaming de la réponse TTS plutôt que l'attente du MP3 complet — pas fait, nécessiterait un changement plus large côté client/serveur.

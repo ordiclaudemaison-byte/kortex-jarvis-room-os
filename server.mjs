@@ -1043,7 +1043,6 @@ const PC_COMMAND_APP_LAUNCHERS = {
   discord: { filePath: '$env:LOCALAPPDATA\\Discord\\Update.exe', argumentList: '--processStart Discord.exe' },
   spotify: { filePath: 'spotify:' },
   vscode: { filePath: 'code' },
-  chrome: { filePath: 'chrome' },
   steam: { filePath: 'steam://open/main' },
   calculator: { filePath: 'calc.exe' },
   explorer: { filePath: 'explorer.exe' },
@@ -1051,6 +1050,19 @@ const PC_COMMAND_APP_LAUNCHERS = {
 
 function isSafeHttpsUrl(value) {
   return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s'"`]*)?$/i.test(String(value || '').trim());
+}
+
+// shortcut: chemins standards Chrome, pas de lecture du registre App Paths — à ajuster si Chrome est ailleurs
+function resolveChromePath() {
+  const candidates = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    process.env.LOCALAPPDATA ? `${process.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe` : '',
+  ];
+  for (const c of candidates) {
+    if (c && fs.existsSync(c)) return c;
+  }
+  return 'chrome';
 }
 
 // Valeurs passées via variables d'environnement du process enfant, jamais interpolées dans le script PowerShell -> zéro injection shell.
@@ -1085,13 +1097,19 @@ async function executeUniversalPcCommand(args) {
     } else {
       return { ok: false, message: 'Site inconnu.' };
     }
-    await startProcessSafe(url);
-    pushLog('room', `Site ouvert sur le PC : ${label}`);
+    await startProcessSafe(resolveChromePath(), url);
+    pushLog('room', `Site ouvert sur le PC (Chrome) : ${label}`);
     saveStore(store);
     return { ok: true, message: `Site ouvert sur le PC : ${label}.` };
   }
 
   if (action === 'open_app') {
+    if (args.app === 'chrome') {
+      await startProcessSafe(resolveChromePath());
+      pushLog('room', 'Application lancée sur le PC : chrome');
+      saveStore(store);
+      return { ok: true, message: 'chrome lancé sur le PC.' };
+    }
     const launcher = PC_COMMAND_APP_LAUNCHERS[args.app];
     if (!launcher) return { ok: false, message: 'Application inconnue.' };
     await startProcessSafe(launcher.filePath, launcher.argumentList);
@@ -2785,13 +2803,16 @@ async function handleAssistantCommand(rawText, geminiApiKey = '') {
       try {
         const { GoogleGenAI } = await import('@google/genai');
         const client = new GoogleGenAI({ apiKey });
-        const interaction = await client.interactions.create({
-          model: 'gemini-3.8-flash',
-          system_instruction:
-            'Tu es Kortex, l’assistant vocal sobre et ultra-efficace de la chambre et du studio SaaS. Réponds en 1 ou 2 phrases courtes, directes.',
-          input: rawText,
-          store: false,
-        });
+        const interaction = await Promise.race([
+          client.interactions.create({
+            model: 'gemini-3.5-flash-lite',
+            system_instruction:
+              'Tu es Kortex, l’assistant vocal sobre et ultra-efficace de la chambre et du studio SaaS. Réponds en 1 ou 2 phrases courtes, directes.',
+            input: rawText,
+            store: false,
+          }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout chat')), 4500)),
+        ]);
         reply = interaction.output_text || 'Bien reçu.';
       } catch {
         reply = `Système actif : CPU ${currentCpuPct}%, ${store.roomDevices.length} équipements détectés, ${store.ideas.length} dossiers SaaS prêts.`;
@@ -3488,34 +3509,33 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Transcription audio directe (iPad/téléphone -> micro navigateur -> Gemini), aucune dépendance au PC
+  // Voix directe (iPad/téléphone -> micro navigateur -> Gemini en 1 seul appel : transcription + réflexion + outils),
+  // aucune dépendance au PC — même moteur single-pass que le micro PC (évite un aller-retour réseau supplémentaire).
   if (url.pathname === '/api/jarvis/transcribe' && req.method === 'POST') {
     const body = await readBody(req);
     const apiKey = getEffectiveGeminiKey(body.geminiApiKey);
-    if (!apiKey || !body.audioBase64) return sendJson(res, 200, { text: '' });
+    if (!apiKey || !body.audioBase64) return sendJson(res, 200, { ignored: true });
     try {
-      const { GoogleGenAI } = await import('@google/genai');
-      const client = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } });
-      const interaction = await Promise.race([
-        client.interactions.create({
-          model: 'gemini-3.5-flash-lite',
-          input: [
-            {
-              type: 'text',
-              text: 'Transcris exactement la parole humaine en français. Si ce n’est que du bruit ou du silence, réponds exactement: VIDE',
-            },
-            { type: 'audio', data: body.audioBase64, mime_type: body.mimeType || 'audio/webm' },
-          ],
-          store: false,
-        }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout STT')), 6000)),
-      ]);
-      const raw = (interaction.output_text || '').trim().replace(/^["«]|["»]$/g, '');
-      const text = !raw || /^vide\.?$/i.test(raw) ? '' : raw;
-      return sendJson(res, 200, { text });
+      const out = await jarvisBrain.thinkFromAudio({
+        apiKey,
+        wavBase64: body.audioBase64,
+        mimeType: body.mimeType || 'audio/webm',
+        requireWakeWord: false,
+        ctx: {
+          store,
+          cpuPct: currentCpuPct,
+          diskFreeGb: currentDiskFreeGb,
+          nowPlaying: currentNowPlaying,
+          controllerDetected: currentControllerDetected,
+          castSpeakers: castBridge.devices || [],
+          adbDevices: adbBridge.devices || [],
+        },
+        executeTool: executeJarvisToolCall,
+      });
+      return sendJson(res, 200, out);
     } catch (err) {
-      pushLog('system', `Transcription vocale directe : ${String(err?.message || '').slice(0, 90)}`);
-      return sendJson(res, 200, { text: '' });
+      pushLog('system', `Voix directe : ${String(err?.message || '').slice(0, 90)}`);
+      return sendJson(res, 200, { ignored: true });
     }
   }
 
