@@ -9,11 +9,11 @@ from pymobiledevice3.lockdown import create_using_usbmux
 from pymobiledevice3.services.mobile_config import MobileConfigService
 from pymobiledevice3.services.springboard import SpringBoardServicesService
 
-DATA_DIR = r"C:\Users\CYBERIO\.gemini\antigravity\scratch\jarvis-room-os\data"
+DATA_DIR = r"C:\Users\CYBERIO\Documents\kortex-jarvis-room-os\kortex-jarvis-room-os\data"
 ICON_PATH = os.path.join(DATA_DIR, "jarvis-ipad-icon.png")
 PROFILE_PATH = os.path.join(DATA_DIR, "Kortex-Jarvis-iPad.mobileconfig")
 BACKUP_PATH = os.path.join(DATA_DIR, "ipad-springboard-backup.json")
-TARGET_URL = "http://192.168.137.1:5175/ipad"
+TARGET_URL = "https://kortex-jarvis-studio.onrender.com/ipad"
 WIFI_SSID = "Jarvis-Chambre"
 WIFI_PASS = "JarvisChambre2026"
 

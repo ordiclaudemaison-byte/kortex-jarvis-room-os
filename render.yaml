@@ -14,3 +14,5 @@ services:
         value: kortex-jarvis-client
       - key: GOOGLE_SMARTHOME_CLIENT_SECRET
         sync: false
+      - key: KORTEX_SITE_TOKEN
+        sync: false

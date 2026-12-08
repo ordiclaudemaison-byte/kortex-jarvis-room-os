@@ -2821,10 +2821,37 @@ function readBody(req) {
   });
 }
 
+// Verrou d'accès minimal : Render expose l'app publiquement par défaut, ce token la rend privée.
+const SITE_ACCESS_TOKEN = (process.env.KORTEX_SITE_TOKEN || '').trim();
+const SITE_ACCESS_PUBLIC_PREFIXES = ['/oauth/', '/api/google-smarthome', '/api/trigger/', '/api/cast-audio/'];
+function parseCookieHeader(header) {
+  const out = {};
+  for (const part of String(header || '').split(';')) {
+    const eq = part.indexOf('=');
+    if (eq === -1) continue;
+    out[part.slice(0, eq).trim()] = decodeURIComponent(part.slice(eq + 1).trim());
+  }
+  return out;
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return sendJson(res, 200, { ok: true });
 
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+
+  if (SITE_ACCESS_TOKEN && !SITE_ACCESS_PUBLIC_PREFIXES.some((p) => url.pathname.startsWith(p))) {
+    const queryKey = url.searchParams.get('key');
+    const cookieOk = parseCookieHeader(req.headers.cookie).kortex_token === SITE_ACCESS_TOKEN;
+    if (queryKey === SITE_ACCESS_TOKEN) {
+      res.setHeader('Set-Cookie', `kortex_token=${encodeURIComponent(SITE_ACCESS_TOKEN)}; Max-Age=31536000; Path=/; HttpOnly; SameSite=Lax`);
+    } else if (!cookieOk) {
+      res.writeHead(401, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(
+        '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#111;color:#eee;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><form method="GET" style="display:flex;gap:0.5rem"><input name="key" type="password" placeholder="Code d\'acces" autofocus style="padding:0.7rem;font-size:1rem;border-radius:6px;border:1px solid #444;background:#222;color:#eee"/><button type="submit" style="padding:0.7rem 1.1rem;border-radius:6px;border:none;background:#4a7;color:#fff">OK</button></form></body>'
+      );
+      return;
+    }
+  }
 
   // Apple Shortcuts / NFC Tag 1-Tap HTTP Triggers for iPhone & Old iPad!
   if (url.pathname.startsWith('/api/trigger/') && req.method === 'GET') {
@@ -3337,6 +3364,37 @@ const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
     const out = await handleAssistantCommand(body.text, body.geminiApiKey);
     return sendJson(res, 200, out);
+  }
+
+  // Transcription audio directe (iPad/téléphone -> micro navigateur -> Gemini), aucune dépendance au PC
+  if (url.pathname === '/api/jarvis/transcribe' && req.method === 'POST') {
+    const body = await readBody(req);
+    const apiKey = getEffectiveGeminiKey(body.geminiApiKey);
+    if (!apiKey || !body.audioBase64) return sendJson(res, 200, { text: '' });
+    try {
+      const { GoogleGenAI } = await import('@google/genai');
+      const client = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } });
+      const interaction = await Promise.race([
+        client.interactions.create({
+          model: 'gemini-3.5-flash-lite',
+          input: [
+            {
+              type: 'text',
+              text: 'Transcris exactement la parole humaine en français. Si ce n’est que du bruit ou du silence, réponds exactement: VIDE',
+            },
+            { type: 'audio', data: body.audioBase64, mime_type: body.mimeType || 'audio/webm' },
+          ],
+          store: false,
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout STT')), 6000)),
+      ]);
+      const raw = (interaction.output_text || '').trim().replace(/^["«]|["»]$/g, '');
+      const text = !raw || /^vide\.?$/i.test(raw) ? '' : raw;
+      return sendJson(res, 200, { text });
+    } catch (err) {
+      pushLog('system', `Transcription vocale directe : ${String(err?.message || '').slice(0, 90)}`);
+      return sendJson(res, 200, { text: '' });
+    }
   }
 
   // Real-time Jarvis HUD state sync (PC mic <-> iPad Iron Man Core)

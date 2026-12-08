@@ -1,15 +1,18 @@
 # Progress
 
-## Fonctionne (vérifié 2026-12-07)
-- Build frontend (Vite+TS), lint (oxlint), syntaxe backend (6 fichiers .mjs).
-- Serveur unifié `server.mjs` démarre et sert `dist/` + `/ipad` sur port 5175.
-- Toute la stack listée dans HANDOVER.md §5 (Studio SaaS, assistant Gemini, Cast, iPad mural, pont Aura) — non re-testée fonctionnellement (nécessite clé Gemini + matériel réel), mais code intact et sans erreur statique.
+## Fonctionne (vérifié 2026-12-08)
+- Build frontend (Vite+TS), lint (oxlint), syntaxe backend (6 fichiers .mjs) : 0 erreur.
+- Serveur unifié `server.mjs` démarre via le Watchdog officiel (Documents), port 5175.
+- Smart Home Google (OAuth + EXECUTE + relais cloud Render→local) : validé de bout en bout.
+- Micro PC détecté et actif en continu (`running:true`, device DualSense Edge headset mic).
+- Voix locale PC (`speakOnPcSpeakers`) et bip de réveil (`playWakeBeep`) : workers PowerShell lancés sans erreur, fichier `wake_beep.wav` généré.
 
 ## Reste à faire (depuis HANDOVER.md §6, non traité — hors scope logiciel pur)
-1. Déploiement Render Free : créer repo GitHub, push, connecter Render Blueprint, ping UptimeRobot.
-2. Micro vocal / Nest sans PC : limite matérielle Google, nécessite pont IFTTT/Home Assistant externe.
-3. Radiateur Bluetooth Xiaomi : nécessite relais externe (Home Assistant/ESP32), PC sans carte Bluetooth.
-4. SaaS commercial dédié (AvisPilote/DevisVoix/PostFlow) : à développer dans un repo séparé avec Supabase Auth + Stripe.
+1. Déploiement Render Free : déjà fait entre-temps (kortex-jarvis-studio.onrender.com répond 200) — à reconfirmer si besoin.
+2. Radiateur Bluetooth Xiaomi : nécessite relais externe (Home Assistant/ESP32), PC sans carte Bluetooth.
+3. SaaS commercial dédié (AvisPilote/DevisVoix/PostFlow) : à développer dans un repo séparé avec Supabase Auth + Stripe.
 
-## Non modifié ce passage
-Aucun fichier de code applicatif modifié — seulement `.env` (créé) et `memory-bank/` (créé). Le projet était déjà stable.
+## Non vérifié (nécessite test audio réel, pas possible en session headless)
+- Latence réelle bout-en-bout "dire Jarvis" → réponse audible (estimée ~1,3-2s d'après les timeouts configurés, non mesurée au micro réel).
+- Qualité/volume du bip et de la voix SAPI sur les haut-parleurs physiques.
+- Enchaînement réel de la fenêtre de conversation continue (8s) avec plusieurs phrases à la suite.

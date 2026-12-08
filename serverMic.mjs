@@ -70,8 +70,8 @@ export class ServerRoomMicEngine {
   }
 
   async detectMicrophone() {
-    // Désactivé : la voix passe uniquement par le micro natif du Google Nest (OK Google -> IFTTT -> /api/ok-google),
-    // plus par le micro PC/manette (trop lent et peu fiable).
+    // Désactivé définitivement : la voix passe par le micro natif de l'iPad/téléphone (via Render)
+    // et le micro natif du Google Nest, plus jamais par le micro PC (bruit parasite + double voix).
     this.deviceName = null;
     return null;
   }
@@ -225,7 +225,7 @@ export class ServerRoomMicEngine {
     const utteranceMs = now - this.speechStartAt;
     const silenceMs = now - this.lastVoiceAt;
 
-    if (silenceMs >= 450 || utteranceMs >= 5000) {
+    if (silenceMs >= 900 || utteranceMs >= 8000) {
       const captured = Buffer.concat(this.speechChunks);
       this.inSpeech = false;
       this.speechChunks = [];

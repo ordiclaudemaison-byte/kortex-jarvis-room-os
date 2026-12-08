@@ -97,7 +97,7 @@
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
-			<string>http://192.168.137.1:5175/ipad</string>
+			<string>https://kortex-jarvis-studio.onrender.com/ipad</string>
 		</dict>
 	</array>
 	<key>PayloadDescription</key>

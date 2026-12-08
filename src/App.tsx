@@ -140,6 +140,8 @@ export function App() {
   const jarvisArmedUntilRef = useRef(0);
   const isSpeakingRef = useRef(false);
   const lastRemoteListenSeqRef = useRef(0);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
 
   const syncJarvisLivePhase = useCallback((patch: { phase?: string; transcript?: string; reply?: string }) => {
     void fetch('/api/jarvis/live-state', {
@@ -386,48 +388,87 @@ export function App() {
     [geminiKey, store.jarvisSpeakOnGoogleHome]
   );
 
-  async function controlServerRoomMic(action: 'start' | 'stop' | 'listen_once') {
+  function arrayBufferToBase64(buf: ArrayBuffer): string {
+    let binary = '';
+    const bytes = new Uint8Array(buf);
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  async function transcribeAndExecute(blob: Blob, mimeType: string, wakeWordMode: boolean) {
+    setJarvisThinking(true);
+    syncJarvisLivePhase({ phase: 'thinking', transcript: 'Transcription...' });
     try {
-      const res = await fetch('/api/jarvis/mic', {
+      const base64 = arrayBufferToBase64(await blob.arrayBuffer());
+      const res = await fetch('/api/jarvis/transcribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ audioBase64: base64, mimeType, geminiApiKey: geminiKey }),
       });
-      if (res.ok) {
-        const data = (await res.json()) as { store: KortexStoreState };
-        setStore(data.store);
-        const st = data.store.serverMicStatus;
-        if (action === 'listen_once') {
-          soundEngine.playJarvisChime('wake');
-          setAssistantReply(
-            st?.deviceName
-              ? `Micro chambre actif (${st.deviceName}) : parle maintenant !`
-              : 'Aucun microphone Windows détecté.'
-          );
-        } else if (action === 'start') {
-          soundEngine.playJarvisChime('wake');
-          setAssistantReply(
-            st?.deviceName
-              ? `Écoute continue « Dis Jarvis » active sur ${st.deviceName}.`
-              : 'Aucun microphone Windows détecté.'
-          );
-        } else {
-          setAssistantReply('Micro chambre mis en pause.');
-        }
+      const data = (await res.json()) as { text: string };
+      const text = (data.text || '').trim();
+      if (!text) {
+        setJarvisThinking(false);
+        syncJarvisLivePhase({ phase: 'idle' });
+        setAssistantReply('Rien entendu, réessaie.');
+        return;
       }
+      soundEngine.playJarvisChime('confirm');
+      const cleaned = wakeWordMode
+        ? text.replace(/^.*?\b(jarvis|jarvice|gervis|jarvisse|kortex|cortex)\b\s*[,:!?.-]?\s*/i, '').trim() || text
+        : text;
+      void executeAssistantOrder(cleaned);
     } catch {
-      setAssistantReply('Impossible de contacter le serveur micro local.');
+      setJarvisThinking(false);
+      setAssistantReply('Transcription impossible, réessaie.');
+    }
+  }
+
+  async function startDirectRecording(wakeWordMode: boolean) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+      const mimeType = candidates.find((t) => MediaRecorder.isTypeSupported?.(t)) || '';
+      const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      recordedChunksRef.current = [];
+      rec.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunksRef.current.push(e.data);
+      };
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        setListening(false);
+        mediaRecorderRef.current = null;
+        const blob = new Blob(recordedChunksRef.current, { type: rec.mimeType || mimeType || 'audio/webm' });
+        void transcribeAndExecute(blob, rec.mimeType || mimeType || 'audio/webm', wakeWordMode);
+      };
+      mediaRecorderRef.current = rec;
+      rec.start();
+      setListening(true);
+      setJarvisWakeMode(wakeWordMode);
+      soundEngine.playJarvisChime('wake');
+      syncJarvisLivePhase({ phase: 'listening', transcript: 'Parle maintenant...' });
+      setAssistantReply(
+        wakeWordMode ? 'Jarvis t’écoute : parle, puis reclique pour envoyer.' : 'Enregistrement... reclique pour envoyer.'
+      );
+      window.setTimeout(() => {
+        if (mediaRecorderRef.current === rec && rec.state === 'recording') rec.stop();
+      }, 12000);
+    } catch {
+      setAssistantReply('Accès au micro refusé ou indisponible sur cet appareil.');
     }
   }
 
   function toggleVoiceMic(wakeWordMode = false) {
-    // PRIMARY ENGINE: Real Windows Hardware Microphone + Gemini 3.8 Flash Audio (works in ALL browsers & iPad!)
-    if (store.serverMicStatus?.deviceName || store.jarvisAiConnected) {
-      if (wakeWordMode) {
-        void controlServerRoomMic(store.serverMicStatus?.running ? 'stop' : 'start');
-      } else {
-        void controlServerRoomMic('listen_once');
-      }
+    // Micro direct du navigateur (iPad/téléphone/PC) -> Gemini via Render, zéro dépendance au PC local.
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      mediaRecorderRef.current.stop();
+      return;
+    }
+    if (navigator.mediaDevices && typeof MediaRecorder !== 'undefined') {
+      void startDirectRecording(wakeWordMode);
       return;
     }
 
