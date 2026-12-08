@@ -267,6 +267,7 @@ export interface AssistantActionResponse {
   reply: string;
   poweredByAi?: boolean;
   actions?: string[];
+  spokenOnNest?: boolean;
   clientEffect?: {
     scene?: RoomSceneId;
     sound?: SoundscapeMode;

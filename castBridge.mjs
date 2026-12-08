@@ -444,6 +444,43 @@ export class GoogleHomeBridge {
     return this.synthesizeNeuralMp3Raw(cleanText, 6000);
   }
 
+  // Secours uniquement (Nest injoignable) : voix neuronale fr-FR-HenriNeural jouée directement sur les haut-parleurs PC via ffplay.
+  async speakOnPcSpeakersNeural(text) {
+    const buf = await this.synthesizeNeuralMp3Buffer(text);
+    if (!buf) return false;
+    this.lastSpokenDurationMs = Math.round((buf.length / 6000) * 1000);
+    const filePath = path.join(this.audioDir, `local-${Date.now()}.mp3`);
+    try {
+      fs.writeFileSync(filePath, buf);
+      const proc = spawn('ffplay', ['-nodisp', '-autoexit', '-loglevel', 'quiet', filePath], {
+        windowsHide: true,
+        stdio: 'ignore',
+      });
+      proc.on('close', () => {
+        try {
+          fs.unlinkSync(filePath);
+        } catch {
+          // ignore
+        }
+      });
+      proc.on('error', () => {
+        try {
+          fs.unlinkSync(filePath);
+        } catch {
+          // ignore
+        }
+      });
+      return true;
+    } catch {
+      try {
+        fs.unlinkSync(filePath);
+      } catch {
+        // ignore
+      }
+      return false;
+    }
+  }
+
   // Synthesize natural French neural voice (fr-FR-HenriNeural MP3) with instant local fallback -> Warm Cast!
   async speakOnGoogleHome(ip, hostLanIp, port, text) {
     const cleanText = String(text || '')

@@ -59,17 +59,28 @@ const roomMic = new ServerRoomMicEngine({
       updateJarvisLiveState({ phase: 'speaking', transcript: 'Vocal en direct', reply: res.reply });
       broadcastSseUpdate();
 
-      if (secrets.speakOnGoogleHome && !res.actions.includes('control_google_home')) {
-        await castBridge.ensureDiscovered(store.knownCastIps || []);
-        const sp = castBridge.devices[0];
-        if (sp) {
-          roomMic.muteForMs(4500);
-          await castBridge.speakOnGoogleHome(sp.ip, getLanIp(sp.ip), PORT, res.reply.slice(0, 260));
-          const exactMuteMs = Math.min(14000, Math.max(3000, (castBridge.lastSpokenDurationMs || 2800) + 1800));
-          // Strictly mute during Nest playback — NEVER leave an open hot mic that talks unprompted!
-          roomMic.muteForMs(exactMuteMs);
-          roomMic.armedUntil = 0;
-        }
+      const cleanReply = res.reply.slice(0, 260);
+      roomMic.muteForMs(4500);
+      await castBridge.ensureDiscovered(store.knownCastIps || []);
+      const sp = castBridge.devices[0];
+      const nestOnline = Boolean(sp && sp.online !== false);
+      let spoke = false;
+      if (secrets.speakOnGoogleHome && nestOnline && !res.actions.includes('control_google_home')) {
+        spoke = await castBridge.speakOnGoogleHome(sp.ip, getLanIp(sp.ip), PORT, cleanReply);
+      }
+      if (!spoke) {
+        // Secours : Nest injoignable/désactivé -> voix neuronale sur les haut-parleurs PC (jamais les deux à la fois).
+        spoke = await castBridge.speakOnPcSpeakersNeural(cleanReply);
+      }
+      const exactMuteMs = Math.min(14000, Math.max(3000, (castBridge.lastSpokenDurationMs || 2800) + 1800));
+      // Conversation continue : réarme ~8s après la réponse pour parler sans redire "Jarvis",
+      // sauf si la phrase entendue clôt la discussion.
+      const closingWords = /^(merci|stop|arr[êe]te|silence|tais.?toi|c.?est bon|ça ira)\b/i;
+      if (closingWords.test(res.heardText || '')) {
+        roomMic.muteForMs(exactMuteMs);
+        roomMic.armedUntil = 0;
+      } else {
+        roomMic.armFollowUpAfter(exactMuteMs, 8000);
       }
       setTimeout(() => {
         if (liveJarvisState.phase === 'speaking') updateJarvisLiveState({ phase: 'idle' });
@@ -86,10 +97,15 @@ const roomMic = new ServerRoomMicEngine({
       const wakeReply = 'Oui Gheda, je t’écoute ?';
       updateJarvisLiveState({ phase: 'listening', transcript: 'Jarvis', reply: wakeReply });
       broadcastSseUpdate();
-      if (secrets.speakOnGoogleHome && castBridge.devices[0]?.ip) {
-        roomMic.muteForMs(2200);
-        void castBridge.speakOnGoogleHome(castBridge.devices[0].ip, getLanIp(), PORT, wakeReply);
+      roomMic.muteForMs(2200);
+      await castBridge.ensureDiscovered(store.knownCastIps || []);
+      const sp = castBridge.devices[0];
+      const nestOnline = Boolean(sp && sp.online !== false);
+      let spoke = false;
+      if (secrets.speakOnGoogleHome && nestOnline) {
+        spoke = await castBridge.speakOnGoogleHome(sp.ip, getLanIp(), PORT, wakeReply);
       }
+      if (!spoke) void castBridge.speakOnPcSpeakersNeural(wakeReply);
       return;
     }
     await handleAssistantCommand(spokenText);
@@ -2826,12 +2842,16 @@ async function handleAssistantCommand(rawText, geminiApiKey = '') {
   setTimeout(() => {
     if (liveJarvisState.phase === 'speaking') updateJarvisLiveState({ phase: 'idle' });
   }, 5500);
+  let spokenOnNest = false;
   if (secrets.speakOnGoogleHome && reply) {
     await castBridge.ensureDiscovered(store.knownCastIps || []);
     const sp = castBridge.devices[0];
-    if (sp) void castBridge.speakOnGoogleHome(sp.ip, getLanIp(), PORT, reply.slice(0, 240));
+    if (sp && sp.online !== false) {
+      spokenOnNest = true;
+      void castBridge.speakOnGoogleHome(sp.ip, getLanIp(), PORT, reply.slice(0, 240));
+    }
   }
-  return { reply, clientEffect, store: getHydratedStore() };
+  return { reply, clientEffect, spokenOnNest, store: getHydratedStore() };
 }
 
 // Relais cloud -> local : les commandes Google Smart Home/webhook arrivent sur Render (toujours allumé),
@@ -2895,6 +2915,7 @@ void connectCloudRelay();
 // Initial boot, cold-boot Wi-Fi retry recovery for Google Home, & 24/7 recurring scans
 void scanRoomHardware();
 void runBusinessRadarScan();
+void roomMic.start(); // Écoute continue "Jarvis" sur le micro PC
 setTimeout(() => {
   if (castBridge.devices.length === 0) void scanRoomHardware();
 }, 6000);
@@ -3532,7 +3553,22 @@ const server = http.createServer(async (req, res) => {
         },
         executeTool: executeJarvisToolCall,
       });
-      return sendJson(res, 200, out);
+      if (out.ignored || !out.reply) return sendJson(res, 200, out);
+
+      // Diffuse l'état (relais Render -> PC si on tourne sur Render) ET tente le Nest directement si on tourne en local.
+      updateJarvisLiveState({ phase: 'speaking', transcript: out.heardText || '', reply: out.reply });
+      setTimeout(() => {
+        if (liveJarvisState.phase === 'speaking') updateJarvisLiveState({ phase: 'idle' });
+      }, 5500);
+      let spokenOnNest = false;
+      if (secrets.speakOnGoogleHome) {
+        await castBridge.ensureDiscovered(store.knownCastIps || []);
+        const sp = castBridge.devices[0];
+        if (sp && sp.online !== false) {
+          spokenOnNest = await castBridge.speakOnGoogleHome(sp.ip, getLanIp(), PORT, out.reply.slice(0, 240));
+        }
+      }
+      return sendJson(res, 200, { ...out, spokenOnNest });
     } catch (err) {
       pushLog('system', `Voix directe : ${String(err?.message || '').slice(0, 90)}`);
       return sendJson(res, 200, { ignored: true });

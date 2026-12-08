@@ -1,5 +1,8 @@
-import { spawn } from 'node:child_process';
+import { spawn, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { GoogleGenAI } from '@google/genai';
+
+const execFileAsync = promisify(execFile);
 
 function encodePcm16ToWav(pcmBuffer, sampleRate = 16000, channels = 1) {
   const dataSize = pcmBuffer.length;
@@ -70,8 +73,31 @@ export class ServerRoomMicEngine {
   }
 
   async detectMicrophone() {
-    // Désactivé définitivement : la voix passe par le micro natif de l'iPad/téléphone (via Render)
-    // et le micro natif du Google Nest, plus jamais par le micro PC (bruit parasite + double voix).
+    try {
+      const { stdout: whereOut } = await execFileAsync('where.exe', ['ffmpeg'], { timeout: 3000 }).catch(() => ({ stdout: '' }));
+      const foundBin = whereOut.split(/\r?\n/).map((l) => l.trim()).find(Boolean);
+      if (foundBin) this.ffmpegPath = foundBin;
+    } catch {
+      // use PATH ffmpeg
+    }
+
+    try {
+      const out = await new Promise((resolve) => {
+        execFile(
+          this.ffmpegPath,
+          ['-hide_banner', '-list_devices', 'true', '-f', 'dshow', '-i', 'dummy'],
+          { timeout: 4000 },
+          (_err, stdout, stderr) => resolve(`${stdout || ''}\n${stderr || ''}`)
+        );
+      });
+      const matches = [...out.matchAll(/"([^"]+)"\s*\(audio\)/g)].map((m) => m[1]);
+      if (matches.length > 0) {
+        this.deviceName = matches[0];
+        return this.deviceName;
+      }
+    } catch {
+      // ignore
+    }
     this.deviceName = null;
     return null;
   }

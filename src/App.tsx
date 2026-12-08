@@ -351,11 +351,10 @@ export function App() {
     }
   }
 
-  function speakOutLoud(text: string) {
+  function speakOutLoud(text: string, confirmedSpokenOnNest = false) {
     setAssistantReply(text);
-    // Ne coupe la voix locale que si le Nest est vraiment joignable, sinon plus jamais de silence total.
-    const nestOnline = (store.castSpeakers || []).some((d) => d.online);
-    if (store.jarvisSpeakOnGoogleHome && nestOnline) return; // Déjà dit directement sur le Google Nest
+    // Ne coupe la voix locale que si le Nest a RÉELLEMENT confirmé la lecture, sinon plus jamais de silence total.
+    if (confirmedSpokenOnNest) return;
     ttsAudioRef.current?.pause();
     window.speechSynthesis?.cancel();
     void fetch('/api/jarvis/tts', {
@@ -415,7 +414,7 @@ export function App() {
           void kioskWakeLock.setEnabled(true).then(setKeepAwake);
         }
 
-        speakOutLoud(data.reply);
+        speakOutLoud(data.reply, Boolean(data.spokenOnNest));
       } catch {
         setAssistantReply('Serveur local momentanément indisponible.');
       } finally {
@@ -451,6 +450,7 @@ export function App() {
       const data = (await res.json()) as {
         ignored?: boolean;
         reply?: string;
+        spokenOnNest?: boolean;
         clientEffect?: AssistantActionResponse['clientEffect'];
       };
       if (data.ignored || !data.reply) {
@@ -467,7 +467,7 @@ export function App() {
       if (data.clientEffect?.kioskMode) {
         void kioskWakeLock.setEnabled(true).then(setKeepAwake);
       }
-      speakOutLoud(data.reply);
+      speakOutLoud(data.reply, Boolean(data.spokenOnNest));
     } catch {
       setAssistantReply('Transcription impossible, réessaie.');
     } finally {
