@@ -16,7 +16,24 @@ Dernière session : micro PC désactivé définitivement, voix directe iPad via 
 - Smart Home/Render laissé intact comme secours vocal (Nest), inchangé.
 - `ipadLegacyView.mjs` non modifié en profondeur : affichage seul, aucune tentative d'y ajouter un micro (impossible techniquement).
 
+## Fait (2026-12-08, push + déploiement)
+- Vérifié `git status`/diff avant commit : aucun fichier sensible (`.env`, `data/kortex-secrets.json`, clé en dur) dans le périmètre — seuls 9 fichiers de code/config/doc modifiés.
+- Commit `c59fb7d` : "feat: disable PC mic, add direct mobile/iPad voice & private site token", pushé sur `origin/main` (GitHub `ordiclaudemaison-byte/kortex-jarvis-room-os`).
+- Déploiement Render confirmé : `https://kortex-jarvis-studio.onrender.com/api/jarvis/transcribe` répond déjà (nouvelle version live), `/` répond 200.
+- Raccourci fantôme `Kortex-Room-AutoStart.vbs.disabled` supprimé définitivement du dossier Démarrage (plus aucune trace, seul `Watchdog-Kortex.lnk` (Documents) reste).
+
+## Fait (2026-12-08, diagnostic blocage + voix neuronale + pc_command)
+- **Root cause du "Jarvis ne répond plus"** : `KORTEX_SITE_TOKEN` a été défini côté Render (Gheda l'a fait lui-même dans le dashboard) → 401 sur TOUTE route (page + API), y compris le relais SSE Render→PC qui tournait en boucle "relay http 401" toutes les 5s. **Décision explicite de Gheda : garder le verrou actif, ne jamais rendre le site public.**
+- Correctif appliqué (code, pas de contournement du verrou) :
+  - `connectCloudRelay()` dans `server.mjs` envoie désormais `?role=pc_relay&key=<KORTEX_SITE_TOKEN local>` pour s'authentifier auprès de Render. **Action requise de Gheda** : ajouter la même valeur `KORTEX_SITE_TOKEN=...` (celle mise sur Render) dans le `.env` local, sinon le relais reste bloqué (401 toujours visible dans les logs tant que ce n'est pas fait).
+  - `/api/events` accepte maintenant le rôle `pc_relay` (en plus de `pc_console`/`ipad_wall`/`phone`), ce qui permet à Render de savoir si le PC est réellement joignable (`isPcRelayConnected()`).
+  - `credentials: 'include'` ajouté sur les fetch `/api/assistant/command` et `/api/jarvis/transcribe` côté `src/App.tsx` (défensif, même origine donc déjà envoyé par défaut, mais explicite).
+- **Voix neuronale FR (remplace la voix robotique navigateur)** : nouvel endpoint `POST /api/jarvis/tts` (`server.mjs`) qui réutilise `castBridge.mjs::synthesizeNeuralMp3Raw` (même moteur `msedge-tts` / `fr-FR-HenriNeural` que le Google Nest) et renvoie un MP3 direct. `src/App.tsx::speakOutLoud` réécrite : tente `/api/jarvis/tts` en priorité (`new Audio(...)`), fallback automatique sur `window.speechSynthesis` (renommée `speakWithBrowserFallback`) uniquement si le fetch échoue. Testé en local : 200, MP3 ~23 Ko généré.
+- **`pc_command` universel** : nouvel outil Gemini dans `jarvisBrain.mjs` (sites : Twitch/YouTube/recherche YouTube/Google/Netflix/ChatGPT/Spotify Web/URL https libre ; applis : Discord/Spotify/VS Code/Chrome/Steam/Calculatrice/Explorateur ; contrôles : volume/média/verrouiller). Exécution sécurisée dans `server.mjs` (`executeUniversalPcCommand`, `startProcessSafe`) : **aucune interpolation de texte utilisateur dans le script PowerShell** — les valeurs passent par variables d'environnement du process enfant (`$env:KORTEX_PC_ARG0/1`), zéro injection shell possible ; URL libres validées par regex stricte (`https://` uniquement). Si l'ordre arrive sur Render (téléphone/iPad) : relayé vers le PC via le canal SSE existant (`pendingPcCommand` dans `liveJarvisState`) si `isPcRelayConnected()` est vrai, sinon message clair "PC hors ligne". Testé en local : calculatrice réellement ouverte (PID confirmé), recherche YouTube réellement ouverte (log confirmé).
+- Prompt système `jarvisBrain.mjs` déjà bon pour les questions générales courtes (1-3 phrases, pas de tool call inutile) — vérifié, aucun changement nécessaire.
+- `npm run build` 0 erreur, `oxlint` 0 warning, `node --check` OK sur les 6 `.mjs`. Watchdog local redémarré 2 fois (1er test calculatrice avait échoué — bug du premier essai de passage d'arguments PowerShell via `$args[0]`, corrigé avec des variables d'environnement, retesté OK).
+
 ## Prochaine étape suggérée
-1. Décider si `git push` maintenant (nécessaire pour que Render serve la version avec le micro iPad direct).
-2. Si push accepté : définir `KORTEX_SITE_TOKEN` dans le dashboard Render avant/juste après, sinon l'app reste publique.
-3. Tester sur l'iPad : ouvrir `https://kortex-jarvis-studio.onrender.com/` (PAS `/ipad` pour la voix) dans Safari, autoriser le micro, cliquer "Ordre Direct" ou "Dis Jarvis", parler, re-cliquer.
+1. **Important** : ajouter `KORTEX_SITE_TOKEN=<même valeur que sur Render>` dans le `.env` local pour que le relais SSE (voix Smart Home + futur `pc_command` relayé) refonctionne — actuellement toujours en 401 en boucle dans les logs.
+2. Tester sur Render avec le mot de passe : `https://kortex-jarvis-studio.onrender.com/?key=...`, essayer micro + "ouvre Twitch" + "verrouille le PC".
+3. Tester sur l'iPad : ouvrir la racine `/` (pas `/ipad`) dans Safari, autoriser le micro, cliquer "Ordre Direct" ou "Dis Jarvis", parler, re-cliquer pour envoyer.

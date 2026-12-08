@@ -3,6 +3,36 @@ import { GoogleGenAI } from '@google/genai';
 const JARVIS_TOOLS = [
   {
     type: 'function',
+    name: 'pc_command',
+    description:
+      'Exécute une action universelle sur le PC Windows de la chambre : ouvrir un site connu (Twitch, YouTube, recherche YouTube, Google, Netflix, ChatGPT, Spotify Web) ou une URL https précise, lancer une appli Windows courante (Discord, Spotify, VS Code, Chrome, Steam, Calculatrice, Explorateur de fichiers), ou un contrôle rapide (volume, pause/lecture média, verrouiller). Fonctionne même depuis le téléphone/iPad via Render (relayé vers le PC) ; signale clairement si le PC semble hors ligne.',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          enum: ['open_site', 'open_app', 'vol_up', 'vol_down', 'vol_mute', 'media_play_pause', 'lock_pc'],
+        },
+        site: {
+          type: 'string',
+          enum: ['twitch', 'youtube', 'youtube_search', 'google', 'netflix', 'chatgpt', 'spotify_web', 'custom_url'],
+          description: 'Site à ouvrir (uniquement si action=open_site).',
+        },
+        query: {
+          type: 'string',
+          description: 'Terme de recherche (site=youtube_search) ou URL complète https:// (site=custom_url).',
+        },
+        app: {
+          type: 'string',
+          enum: ['discord', 'spotify', 'vscode', 'chrome', 'steam', 'calculator', 'explorer'],
+          description: 'Application à lancer (uniquement si action=open_app).',
+        },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    type: 'function',
     name: 'control_pc',
     description:
       'Contrôle le PC Windows de la chambre : lecture/pause média, piste suivante/précédente, couper le son, régler le volume exact (0-100), éteindre l’écran, verrouiller Windows ou ouvrir YouTube, Spotify ou Aura Fitbit Air.',

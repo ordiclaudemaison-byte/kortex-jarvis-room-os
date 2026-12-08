@@ -1029,6 +1029,84 @@ async function executeHostPcCommand(action) {
   return { ok: false, message: 'Commande inconnue.' };
 }
 
+const PC_COMMAND_SITE_URLS = {
+  twitch: 'https://www.twitch.tv',
+  youtube: 'https://www.youtube.com',
+  google: 'https://www.google.com',
+  netflix: 'https://www.netflix.com',
+  chatgpt: 'https://chat.openai.com',
+  spotify_web: 'https://open.spotify.com',
+};
+
+// shortcut: chemins/alias les plus courants par install Windows, pas de détection dynamique — à ajuster si une appli n'est pas au bon endroit
+const PC_COMMAND_APP_LAUNCHERS = {
+  discord: { filePath: '$env:LOCALAPPDATA\\Discord\\Update.exe', argumentList: '--processStart Discord.exe' },
+  spotify: { filePath: 'spotify:' },
+  vscode: { filePath: 'code' },
+  chrome: { filePath: 'chrome' },
+  steam: { filePath: 'steam://open/main' },
+  calculator: { filePath: 'calc.exe' },
+  explorer: { filePath: 'explorer.exe' },
+};
+
+function isSafeHttpsUrl(value) {
+  return /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s'"`]*)?$/i.test(String(value || '').trim());
+}
+
+// Valeurs passées via variables d'environnement du process enfant, jamais interpolées dans le script PowerShell -> zéro injection shell.
+async function startProcessSafe(filePath, argumentList) {
+  const script = argumentList
+    ? 'Start-Process -FilePath $env:KORTEX_PC_ARG0 -ArgumentList $env:KORTEX_PC_ARG1'
+    : 'Start-Process -FilePath $env:KORTEX_PC_ARG0';
+  const env = { ...process.env, KORTEX_PC_ARG0: filePath, KORTEX_PC_ARG1: argumentList || '' };
+  await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { timeout: 5000, env });
+}
+
+async function executeUniversalPcCommand(args) {
+  const action = args?.action || '';
+  if (['vol_up', 'vol_down', 'vol_mute', 'media_play_pause', 'lock_pc'].includes(action)) {
+    return executeHostPcCommand(action);
+  }
+
+  if (action === 'open_site') {
+    let url = '';
+    let label = args.site || '';
+    if (args.site === 'youtube_search') {
+      const q = String(args.query || '').trim();
+      if (!q) return { ok: false, message: 'Terme de recherche YouTube manquant.' };
+      url = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+      label = `recherche « ${q} » sur YouTube`;
+    } else if (args.site === 'custom_url') {
+      if (!isSafeHttpsUrl(args.query)) return { ok: false, message: 'URL invalide ou non sécurisée (https:// uniquement).' };
+      url = String(args.query).trim();
+      label = url;
+    } else if (PC_COMMAND_SITE_URLS[args.site]) {
+      url = PC_COMMAND_SITE_URLS[args.site];
+    } else {
+      return { ok: false, message: 'Site inconnu.' };
+    }
+    await startProcessSafe(url);
+    pushLog('room', `Site ouvert sur le PC : ${label}`);
+    saveStore(store);
+    return { ok: true, message: `Site ouvert sur le PC : ${label}.` };
+  }
+
+  if (action === 'open_app') {
+    const launcher = PC_COMMAND_APP_LAUNCHERS[args.app];
+    if (!launcher) return { ok: false, message: 'Application inconnue.' };
+    await startProcessSafe(launcher.filePath, launcher.argumentList);
+    pushLog('room', `Application lancée sur le PC : ${args.app}`);
+    saveStore(store);
+    return { ok: true, message: `${args.app} lancé sur le PC.` };
+  }
+
+  return { ok: false, message: 'Commande PC inconnue.' };
+}
+
+function isPcRelayConnected() {
+  return Array.from(sseClients.values()).some((c) => c.role === 'pc_relay');
+}
+
 async function setWindowsExactVolume(volumePct) {
   const pct = Math.max(0, Math.min(100, Math.round(Number(volumePct) || 0)));
   const scalar = (pct / 100).toFixed(2);
@@ -2144,6 +2222,17 @@ setInterval(async () => {
 }, 30 * 1000);
 
 async function executeJarvisToolCall(name, args, clientEffect) {
+  if (name === 'pc_command') {
+    if (process.env.RENDER) {
+      if (!isPcRelayConnected()) {
+        return { ok: false, message: 'Le PC de la chambre semble hors ligne (éteint ou Watchdog arrêté) : commande impossible à relayer.' };
+      }
+      updateJarvisLiveState({ pendingPcCommand: { ...args, requestedAt: Date.now() } });
+      return { ok: true, message: 'Commande relayée vers le PC de la chambre.' };
+    }
+    return await executeUniversalPcCommand(args);
+  }
+
   if (name === 'control_pc') {
     if (args.action === 'set_volume' && typeof args.volumePct === 'number') {
       return await setWindowsExactVolume(args.volumePct);
@@ -2729,10 +2818,16 @@ async function handleAssistantCommand(rawText, geminiApiKey = '') {
 // de l'instance Render et prononce lui-même la réponse sur l'enceinte quand une commande cloud arrive.
 const CLOUD_RELAY_URL = process.env.KORTEX_CLOUD_RELAY_URL || '';
 let lastRelaySpokenAt = '';
+let lastRelayCommandAt = 0;
 async function connectCloudRelay() {
   if (!CLOUD_RELAY_URL) return;
+  // Si Render est protégé par KORTEX_SITE_TOKEN, ce PC doit avoir la même valeur en local
+  // pour s'authentifier sur le flux SSE (sinon 401 -> plus aucune réponse vocale via le relais).
+  const relayAuthKey = (process.env.KORTEX_SITE_TOKEN || '').trim();
+  const relayParams = [`role=pc_relay`, relayAuthKey ? `key=${encodeURIComponent(relayAuthKey)}` : ''].filter(Boolean).join('&');
+  const relayUrl = `${CLOUD_RELAY_URL}${CLOUD_RELAY_URL.includes('?') ? '&' : '?'}${relayParams}`;
   try {
-    const resp = await fetch(CLOUD_RELAY_URL, { headers: { Accept: 'text/event-stream' } });
+    const resp = await fetch(relayUrl, { headers: { Accept: 'text/event-stream' } });
     if (!resp.ok || !resp.body) throw new Error(`relay http ${resp.status}`);
     pushLog('system', 'Relais cloud Kortex connecté (Render -> enceinte locale).');
     const reader = resp.body.getReader();
@@ -2757,6 +2852,11 @@ async function connectCloudRelay() {
               const sp = castBridge.devices[0];
               if (sp) void castBridge.speakOnGoogleHome(sp.ip, getLanIp(sp.ip), PORT, String(live.reply).slice(0, 260));
             }
+          }
+          const pending = live?.pendingPcCommand;
+          if (pending && pending.requestedAt && pending.requestedAt !== lastRelayCommandAt) {
+            lastRelayCommandAt = pending.requestedAt;
+            void executeUniversalPcCommand(pending).catch(() => {});
           }
         } catch {
           // chunk SSE incomplet/malformé, on ignore
@@ -2934,9 +3034,16 @@ const server = http.createServer(async (req, res) => {
   // Real-time Server-Sent Events (SSE) Mesh across PC, Wall iPad & Phone
   if (url.pathname === '/api/events' && req.method === 'GET') {
     const roleParam = url.searchParams.get('role');
-    const role = roleParam === 'ipad_wall' || roleParam === 'phone' ? roleParam : 'pc_console';
+    const role =
+      roleParam === 'ipad_wall' || roleParam === 'phone' || roleParam === 'pc_relay' ? roleParam : 'pc_console';
     const label =
-      role === 'ipad_wall' ? 'iPad Mural Chambre' : role === 'phone' ? 'Téléphone Mobile' : 'PC Console';
+      role === 'ipad_wall'
+        ? 'iPad Mural Chambre'
+        : role === 'phone'
+          ? 'Téléphone Mobile'
+          : role === 'pc_relay'
+            ? 'Relais Cloud -> PC'
+            : 'PC Console';
     const clientId = `${role}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
     res.writeHead(200, {
@@ -3364,6 +3471,21 @@ const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
     const out = await handleAssistantCommand(body.text, body.geminiApiKey);
     return sendJson(res, 200, out);
+  }
+
+  // Voix neuronale FR naturelle (fr-FR-HenriNeural) pour remplacer la voix robotique du navigateur
+  if (url.pathname === '/api/jarvis/tts' && req.method === 'POST') {
+    const body = await readBody(req);
+    const buf = await castBridge.synthesizeNeuralMp3Buffer(body.text || '');
+    if (!buf) return sendJson(res, 502, { error: 'tts_failed' });
+    res.writeHead(200, {
+      'Content-Type': 'audio/mpeg',
+      'Content-Length': buf.length,
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
+    });
+    res.end(buf);
+    return;
   }
 
   // Transcription audio directe (iPad/téléphone -> micro navigateur -> Gemini), aucune dépendance au PC

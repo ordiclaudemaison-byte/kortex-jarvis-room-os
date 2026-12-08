@@ -142,6 +142,7 @@ export function App() {
   const lastRemoteListenSeqRef = useRef(0);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
+  const ttsAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const syncJarvisLivePhase = useCallback((patch: { phase?: string; transcript?: string; reply?: string }) => {
     void fetch('/api/jarvis/live-state', {
@@ -331,9 +332,7 @@ export function App() {
     if (res.ok) setStore((await res.json()) as KortexStoreState);
   }
 
-  function speakOutLoud(text: string) {
-    setAssistantReply(text);
-    if (store.jarvisSpeakOnGoogleHome) return; // Spoken directly on bedroom Google Home
+  function speakWithBrowserFallback(text: string) {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -352,6 +351,42 @@ export function App() {
     }
   }
 
+  function speakOutLoud(text: string) {
+    setAssistantReply(text);
+    if (store.jarvisSpeakOnGoogleHome) return; // Spoken directly on bedroom Google Home
+    ttsAudioRef.current?.pause();
+    window.speechSynthesis?.cancel();
+    void fetch('/api/jarvis/tts', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('tts_failed');
+        return res.blob();
+      })
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        ttsAudioRef.current = audio;
+        audio.onplay = () => {
+          isSpeakingRef.current = true;
+        };
+        audio.onended = () => {
+          isSpeakingRef.current = false;
+          URL.revokeObjectURL(url);
+        };
+        audio.onerror = () => {
+          isSpeakingRef.current = false;
+          URL.revokeObjectURL(url);
+          speakWithBrowserFallback(text);
+        };
+        void audio.play();
+      })
+      .catch(() => speakWithBrowserFallback(text));
+  }
+
   const executeAssistantOrder = useCallback(
     async (text: string) => {
       const clean = text.trim();
@@ -361,6 +396,7 @@ export function App() {
       try {
         const res = await fetch('/api/assistant/command', {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: clean, geminiApiKey: geminiKey }),
         });
@@ -405,6 +441,7 @@ export function App() {
       const base64 = arrayBufferToBase64(await blob.arrayBuffer());
       const res = await fetch('/api/jarvis/transcribe', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ audioBase64: base64, mimeType, geminiApiKey: geminiKey }),
       });

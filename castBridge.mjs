@@ -404,7 +404,7 @@ export class GoogleHomeBridge {
     return ok;
   }
 
-  async synthesizeNeuralMp3(mp3Path, cleanText) {
+  async synthesizeNeuralMp3Raw(cleanText, timeoutMs = 3500) {
     try {
       const buf = await Promise.race([
         (async () => {
@@ -415,17 +415,33 @@ export class GoogleHomeBridge {
           for await (const c of audioStream) chunks.push(c);
           return Buffer.concat(chunks);
         })(),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('neural_tts_timeout')), 3500)),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('neural_tts_timeout')), timeoutMs)),
       ]);
-      if (buf && buf.length > 600) {
-        fs.writeFileSync(mp3Path, buf);
-        // 48kbps = 6000 bytes/sec -> exact playback duration in ms!
-        return Math.round((buf.length / 6000) * 1000);
-      }
+      return buf && buf.length > 600 ? buf : null;
     } catch {
-      // fall back to instant local Windows voice
+      return null;
     }
-    return 0;
+  }
+
+  async synthesizeNeuralMp3(mp3Path, cleanText) {
+    const buf = await this.synthesizeNeuralMp3Raw(cleanText, 3500);
+    if (!buf) return 0;
+    fs.writeFileSync(mp3Path, buf);
+    // 48kbps = 6000 bytes/sec -> exact playback duration in ms!
+    return Math.round((buf.length / 6000) * 1000);
+  }
+
+  // Voix neuronale FR directe pour un endpoint HTTP (pas de buffering Cast, pas d'écriture disque)
+  async synthesizeNeuralMp3Buffer(text) {
+    const cleanText = String(text || '')
+      .replace(/[’‘]/g, "'")
+      .replace(/[«»“”]/g, ' ')
+      .replace(/[`$]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .slice(0, 500)
+      .trim();
+    if (!cleanText) return null;
+    return this.synthesizeNeuralMp3Raw(cleanText, 6000);
   }
 
   // Synthesize natural French neural voice (fr-FR-HenriNeural MP3) with instant local fallback -> Warm Cast!
